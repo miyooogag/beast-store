@@ -1,0 +1,236 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { Product, StoreProfile } from "@/lib/types";
+
+function rupiah(value: number) {
+  return `Rp${value.toLocaleString("id-ID")}`;
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function jakartaMinutes(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
+  const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
+  return hour * 60 + minute;
+}
+
+function timeMinutes(value: string) {
+  const [hour, minute] = value.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+function VerifiedBadge() {
+  return (
+    <svg className="verified" viewBox="0 0 24 24" aria-label="Terverifikasi" role="img">
+      <path fill="#1d9bf0" d="M12 1.8 14.5 4l3.2-.5 1 3.1 3 1.3-1.2 3 1.2 3-3 1.3-1 3.1-3.2-.5L12 20.2 9.5 17.8l-3.2.5-1-3.1-3-1.3 1.2-3-1.2-3 3-1.3 1-3.1 3.2.5z" />
+      <path fill="#fff" d="m10.7 15.6-3-3 1.4-1.4 1.6 1.6 4.2-4.2 1.4 1.4z" />
+    </svg>
+  );
+}
+
+
+function ProductCard({ product, waBase }: { product: Product; waBase: string }) {
+  const variants = product.variants ?? [];
+  const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
+  const [quantity, setQuantity] = useState(1);
+  const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants[0];
+  const unitPrice = selectedVariant ? selectedVariant.price : product.price;
+  const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
+  const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
+  const message = [
+    "Halo kak, mau order ya ♡",
+    `Produk: ${product.name}`,
+    ...(selectedVariant ? [`Varian: ${selectedVariant.name}`] : []),
+    `Jumlah: ${quantity}`,
+    `Harga satuan: ${unitPriceText}`,
+    `Total: ${totalText}`,
+  ].join("\n");
+
+  return (
+    <article className="product-card">
+      <div className="product-image">
+        {product.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={product.image_url} alt={product.name} />
+        ) : (
+          initials(product.name)
+        )}
+      </div>
+      <div className="product-body">
+        <h3 className="product-name">{product.name}</h3>
+        <p className="product-desc">{product.description}</p>
+
+        {variants.length > 0 && (
+          <div className="variant-picker" aria-label={`Pilih varian ${product.name}`}>
+            <span className="picker-label">Pilih varian</span>
+            <div className="variant-options">
+              {variants.map((variant) => (
+                <button
+                  key={variant.id}
+                  type="button"
+                  className={`variant-chip ${selectedVariant?.id === variant.id ? "active" : ""}`}
+                  onClick={() => setSelectedVariantId(variant.id)}
+                  aria-pressed={selectedVariant?.id === variant.id}
+                >
+                  <span>{variant.name}</span>
+                  <small>{variant.price === null ? "Tanya admin" : rupiah(variant.price)}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="quantity-row">
+          <span className="picker-label">Jumlah</span>
+          <div className="quantity-stepper">
+            <button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Kurangi jumlah">−</button>
+            <input
+              aria-label={`Jumlah ${product.name}`}
+              inputMode="numeric"
+              value={quantity}
+              onChange={(event) => {
+                const next = Number(event.target.value.replace(/\D/g, ""));
+                setQuantity(Number.isFinite(next) ? Math.min(99, Math.max(1, next || 1)) : 1);
+              }}
+            />
+            <button type="button" onClick={() => setQuantity(Math.min(99, quantity + 1))} aria-label="Tambah jumlah">+</button>
+          </div>
+        </div>
+
+        <div className="price-summary">
+          <span>{unitPriceText} / pcs</span>
+          <strong>Total {totalText}</strong>
+        </div>
+        <a
+          className="lively-button product-order"
+          href={`${waBase}?text=${encodeURIComponent(message)}`}
+          target="_blank"
+          rel="noreferrer"
+          style={{ display: "grid", placeItems: "center" }}
+        >
+          <span>Order</span>
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export default function Storefront({
+  profile,
+  products,
+}: {
+  profile: StoreProfile;
+  products: Product[];
+}) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const isOpen = useMemo(() => {
+    const current = jakartaMinutes(now);
+    return current >= timeMinutes(profile.open_time) && current < timeMinutes(profile.close_time);
+  }, [now, profile.close_time, profile.open_time]);
+
+  const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
+  const generalOrder = `${waBase}?text=${encodeURIComponent("Halo kak, mau order ya ♡")}`;
+
+  return (
+    <main className="shell">
+      <section className="profile-card">
+        <div className="banner">
+          {profile.banner_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={profile.banner_url} alt="" />
+          ) : (
+            <div className="banner-mark">BEAST</div>
+          )}
+        </div>
+        <div className="profile-body">
+          <div className="avatar">
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatar_url} alt={profile.store_name} />
+            ) : (
+              "B"
+            )}
+          </div>
+          <h1 className="store-name">
+            {profile.store_name} <VerifiedBadge />
+          </h1>
+          <p className="username">@{profile.username}</p>
+          <p className="bio">{profile.bio}</p>
+
+          <div className="status-row">
+            <span className={`pill ${isOpen ? "open" : "closed"}`}>
+              {isOpen ? "● Buka sekarang" : "● Tutup"}
+            </span>
+            <span className="pill">
+              {profile.open_time.replace(":", ".")}–{profile.close_time.replace(":", ".")} WIB
+            </span>
+          </div>
+
+          <div className="stats">
+            <div className="stat"><strong>{products.length}</strong><span>Produk</span></div>
+            <div className="stat"><strong>{profile.open_time.replace(":", ".")}–{profile.close_time.replace(":", ".")}</strong><span>Jam Buka</span></div>
+            <div className="stat"><strong>DANA</strong><span>Pembayaran</span></div>
+          </div>
+
+          <a className="lively-button main-order" href={generalOrder} target="_blank" rel="noreferrer">
+            <span className="chat-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+                <path d="M20 11.6a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M8.5 10.5c.8 2.3 2.7 4.2 5 5l1.5-1.5 3 1.2c-.3 1.7-1.5 2.5-3.2 2.3-4.8-.6-8.7-4.5-9.3-9.3C5.3 6.5 6.1 5.3 7.8 5L9 8z" fill="currentColor" />
+              </svg>
+            </span>
+            <span>Order via WhatsApp</span>
+          </a>
+        </div>
+      </section>
+
+      <div className="catalog-head">
+        <div>
+          <h2>Katalog Produk</h2>
+          <p>Pilih varian dan jumlah, lalu tap Order ke WhatsApp admin.</p>
+        </div>
+      </div>
+
+      <section className="catalog" aria-label="Katalog produk">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} waBase={waBase} />
+        ))}
+      </section>
+
+      <section className="glossary" aria-label="Penjelasan kata-kata bagi yang belum paham">
+        <h2>PENJELASAN KATA-KATA BAGI YANG BELUM PAHAM‼️📋</h2>
+        <dl>
+          <div><dt>1b</dt><dd>durasi 1 bulan</dd></div>
+          <div><dt>1y</dt><dd>1 tahun</dd></div>
+          <div><dt>fullgar</dt><dd>full garansi</dd></div>
+          <div><dt>nogar</dt><dd>no garansi</dd></div>
+          <div><dt>private</dt><dd>tidak ada orang yang memakai selain orang yang membeli (aplikasi tidak mudah limit)</dd></div>
+          <div><dt>sharing</dt><dd>akun dipakai bersama</dd></div>
+          <div><dt>head</dt><dd>akun yang bisa invite/mengundang akun yang belum pro menjadi pro</dd></div>
+          <div><dt>6u</dt><dd>1 akun dipakai sharing sebanyak 6 user (6 orang), begitu pula jika 10u maka akun dipakai sebanyak 10 orang</dd></div>
+        </dl>
+      </section>
+
+      <p className="footer-note">Pembayaran DANA manual • Proses setelah pembayaran terverifikasi</p>
+    </main>
+  );
+}

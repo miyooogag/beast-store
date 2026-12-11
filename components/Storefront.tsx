@@ -65,6 +65,7 @@ function ProductCard({
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
+  const [showExample, setShowExample] = useState(false);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants[0];
   const unitPrice = selectedVariant ? selectedVariant.price : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
@@ -79,6 +80,18 @@ function ProductCard({
     `◆ Nama: ${buyerName.trim()}`,
     `◆ Email: ${buyerEmail.trim()}`,
     `◆ Pesan tambahan: ${buyerNote.trim() || "-"}`,
+    "⚔ GAS PROSES ⚔",
+  ].join("\n");
+  const exampleMessage = [
+    "⚡━━━ ORDER BARU ━━━⚡",
+    `★ Produk: ${product.name}`,
+    ...(selectedVariant ? [`★ Varian: ${selectedVariant.name}`] : []),
+    `★ Jumlah: ${quantity}`,
+    `★ Harga satuan: ${unitPriceText}`,
+    `★ Total: ${totalText}`,
+    "◆ Nama: Budi",
+    "◆ Email: budi@gmail.com",
+    "◆ Pesan tambahan: -",
     "⚔ GAS PROSES ⚔",
   ].join("\n");
 
@@ -152,6 +165,21 @@ function ProductCard({
         >
           <span>Order</span>
         </a>
+        <button
+          type="button"
+          className="example-button"
+          onClick={() => setShowExample(!showExample)}
+          aria-expanded={showExample}
+        >
+          {showExample ? "Tutup contoh" : "Baru pertama kali order? Lihat contoh format"}
+        </button>
+        {showExample && (
+          <div className="example-box">
+            <p>Contoh pesan yang nanti terkirim ke WhatsApp admin:</p>
+            <pre>{exampleMessage}</pre>
+            <p>Tinggal isi nama dan email kamu di kolom Data Pembeli, pilih varian dan jumlah, lalu tap Order. Beres!</p>
+          </div>
+        )}
       </div>
     </article>
   );

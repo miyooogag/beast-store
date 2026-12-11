@@ -243,6 +243,36 @@ img { max-width: 100%; }
   font-size: 15px;
 }
 .buyer-error { color: #ff8a8a !important; font-weight: 700; }
+.example-button {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px dashed var(--line, #444);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.example-box {
+  margin-top: 10px;
+  border: 1px solid var(--line, #333);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, .03);
+  display: grid;
+  gap: 8px;
+}
+.example-box p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.example-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #fff;
+}
 .glossary {
   margin-top: 26px;
   border: 1px solid var(--line, #333);

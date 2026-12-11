@@ -324,6 +324,25 @@ export default function Storefront({
         </dl>
       </section>
 
+      <section className="glossary qr-section" aria-label="Pembayaran DANA">
+        <h2>◆ PEMBAYARAN DANA ◆</h2>
+        <p className="qr-note">
+          Scan QR ini buat bayar. <strong>Simpan QR-nya sekarang</strong> biar nanti bayar
+          tinggal scan, nggak perlu minta lagi ke admin.
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="qr-image" src="/qr-dana.png" alt="QR DANA BEAST STORE" />
+        <a
+          className="lively-button product-order"
+          href="/qr-dana.png"
+          download="QR-DANA-BEAST-STORE.png"
+          style={{ display: "grid", placeItems: "center", textDecoration: "none" }}
+        >
+          <span>Simpan QR</span>
+        </a>
+        <p className="qr-note">Atas nama PUJA AISYAH FITRI • Transfer sesuai total order, lalu kirim bukti ke WhatsApp admin.</p>
+      </section>
+
       <section className="glossary" aria-label="Claim garansi">
         <h2>⚔ CLAIM GARANSI ⚔</h2>
         <p style={{ margin: "0 0 12px", color: "var(--muted)", fontSize: 13, textAlign: "center" }}>

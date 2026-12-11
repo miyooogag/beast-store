@@ -363,6 +363,16 @@ img { max-width: 100%; }
 .glossary dl div { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: start; }
 .glossary dt { font-weight: 800; color: #fff; }
 .glossary dd { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.qr-section { display: grid; gap: 12px; justify-items: center; }
+.qr-section h2 { margin: 0; }
+.qr-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+.qr-note strong { color: #fff; }
+.qr-image {
+  width: min(100%, 340px);
+  border-radius: 18px;
+  border: 2px solid #e8e8e8;
+}
+.qr-section .product-order { max-width: 340px; }
 .footer-note { text-align: center; color: var(--silver-2); font-size: 12px; margin: 22px 0 0; }
 
 .owner-shell { width: min(100%, 680px); margin: 0 auto; padding: 18px 14px 40px; }

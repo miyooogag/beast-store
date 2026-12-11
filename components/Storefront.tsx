@@ -84,12 +84,12 @@ function ProductCard({
   ].join("\n");
   const exampleMessage = [
     "◆ PEMBELI BARU ◆",
-    "Halo kak, aku baru pertama kali order apk premium, belum paham caranya.",
+    "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
     `Produk yang aku mau: ${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ""}`,
     `Jumlah: ${quantity}`,
     `Nama: ${buyerName.trim() || "(isi nama kamu)"}`,
     `Email: ${buyerEmail.trim() || "(isi email kamu)"}`,
-    "Tolong dibantu ya kak, aku masih ragu-ragu.",
+    "Tolong dibantu ya bang, aku masih ragu-ragu.",
   ].join("\n");
 
   return (

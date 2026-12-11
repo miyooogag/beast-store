@@ -340,7 +340,7 @@ export default function Storefront({
         >
           <span>Simpan QR</span>
         </a>
-        <p className="qr-note">Atas nama PUJA AISYAH FITRI • Transfer sesuai total order, lalu kirim bukti ke WhatsApp admin.</p>
+        <p className="qr-note">Transfer sesuai total order, lalu kirim bukti ke WhatsApp admin.</p>
       </section>
 
       <section className="glossary" aria-label="Claim garansi">

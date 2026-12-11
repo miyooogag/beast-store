@@ -247,7 +247,8 @@ img { max-width: 100%; }
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, .72);
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(3px);
   display: grid;
   place-items: end center;
   padding: 14px;
@@ -256,26 +257,60 @@ img { max-width: 100%; }
 .modal-card {
   width: 100%;
   max-width: 430px;
-  border: 1px solid var(--line, #333);
-  border-radius: 20px;
-  background: #101010;
-  padding: 18px 16px;
+  border: 2px solid #e8e8e8;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #26262b, #17171b);
+  color: #fff;
+  padding: 20px 18px;
   display: grid;
-  gap: 11px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+  gap: 13px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .65);
 }
-.modal-card h2 { margin: 0; font-size: 18px; }
-.modal-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.modal-card label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+.modal-card h2 {
+  margin: 0;
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: .02em;
+}
+.modal-card p { margin: 0; color: #cfcfd6; font-size: 13.5px; line-height: 1.5; text-align: center; }
+.modal-card label { display: grid; gap: 6px; font-size: 14px; font-weight: 800; color: #fff; }
 .modal-card input {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--line, #333);
-  border-radius: 12px;
-  background: #171717;
+  border: 2px solid #d9d9de;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #111;
+  padding: 12px 13px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal-card input::placeholder { color: #8a8a93; font-weight: 500; }
+.modal-card input:focus { outline: none; border-color: #111; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.modal-card .picker-label { color: #fff; font-size: 14px; }
+.modal-card .variant-chip {
+  background: #33333a;
+  border: 2px solid #55555f;
   color: #fff;
-  padding: 11px 12px;
-  font-size: 15px;
+  padding: 10px 6px;
+}
+.modal-card .variant-chip span { font-size: 14px; }
+.modal-card .variant-chip small { color: #c9c9d1; font-size: 12px; }
+.modal-card .variant-chip.active { background: #fff; color: #050505; border-color: #fff; }
+.modal-card .variant-chip.active small { color: #333; }
+.modal-card .price-summary {
+  background: #fff;
+  border-radius: 13px;
+  padding: 11px 13px;
+  margin-top: 10px;
+}
+.modal-card .price-summary span { color: #444; font-size: 13px; }
+.modal-card .price-summary strong { color: #050505; font-size: 17px; }
+.modal-card .example-button {
+  border: 2px solid #55555f;
+  color: #e8e8ee;
+  font-size: 14px;
+  padding: 11px 10px;
 }
 .example-button {
   width: 100%;

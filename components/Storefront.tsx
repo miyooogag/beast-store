@@ -368,6 +368,39 @@ export default function Storefront({
         </dl>
       </section>
 
+      <section className="glossary" aria-label="Claim garansi">
+        <h2>⚔ CLAIM GARANSI ⚔</h2>
+        <p style={{ margin: "0 0 12px", color: "var(--muted)", fontSize: 13, textAlign: "center" }}>
+          Akun bermasalah? Isi nama dan email di kolom Data Pembeli, lalu tekan tombol di bawah.
+        </p>
+        <a
+          className="lively-button product-order"
+          href={`${waBase}?text=${encodeURIComponent(
+            [
+              "⚔━━ CLAIM GARANSI ━━⚔",
+              "Halo bang, mau claim garansi.",
+              `★ Nama: ${buyerName.trim()}`,
+              "★ Produk + varian: ",
+              "★ Tanggal beli: ",
+              `★ Email: ${buyerEmail.trim()}`,
+              "★ Kendala: ",
+              "★ Bukti screenshot: (kirim setelah pesan ini)",
+            ].join("\n"),
+          )}`}
+          target="_blank"
+          rel="noreferrer"
+          style={{ display: "grid", placeItems: "center" }}
+          onClick={(event) => {
+            if (!buyerName.trim() || !validEmail(buyerEmail)) {
+              event.preventDefault();
+              needBuyerInfo();
+            }
+          }}
+        >
+          <span>Claim Garansi via WhatsApp</span>
+        </a>
+      </section>
+
       <p className="footer-note">Pembayaran DANA manual • Proses setelah pembayaran terverifikasi</p>
     </main>
   );

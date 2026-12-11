@@ -68,14 +68,15 @@ function ProductCard({
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
   const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
   const message = [
-    "Halo kak, mau order ya ♡",
-    `Produk: ${product.name}`,
-    ...(selectedVariant ? [`Varian: ${selectedVariant.name}`] : []),
-    `Jumlah: ${quantity}`,
-    `Harga satuan: ${unitPriceText}`,
-    `Total: ${totalText}`,
-    `Nama: ${buyerName.trim()}`,
-    `Email: ${buyerEmail.trim()}`,
+    "⚡━━━ ORDER BARU ━━━⚡",
+    `★ Produk: ${product.name}`,
+    ...(selectedVariant ? [`★ Varian: ${selectedVariant.name}`] : []),
+    `★ Jumlah: ${quantity}`,
+    `★ Harga satuan: ${unitPriceText}`,
+    `★ Total: ${totalText}`,
+    `◆ Nama: ${buyerName.trim()}`,
+    `◆ Email: ${buyerEmail.trim()}`,
+    "⚔ GAS PROSES ⚔",
   ].join("\n");
 
   return (
@@ -176,9 +177,11 @@ export default function Storefront({
 
   const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
   const generalMessage = [
-    "Halo kak, mau order ya ♡",
-    `Nama: ${buyerName.trim()}`,
-    `Email: ${buyerEmail.trim()}`,
+    "⚡━━━ ORDER BARU ━━━⚡",
+    "★ Halo, mau order",
+    `◆ Nama: ${buyerName.trim()}`,
+    `◆ Email: ${buyerEmail.trim()}`,
+    "⚔ GAS PROSES ⚔",
   ].join("\n");
   const generalOrder = `${waBase}?text=${encodeURIComponent(generalMessage)}`;
   const needBuyerInfo = () => {

@@ -175,9 +175,9 @@ function ProductCard({
         </button>
         {showExample && (
           <div className="example-box">
-            <p>Contoh pesan yang nanti terkirim ke WhatsApp admin:</p>
+            <p>Baru pertama kali beli apk premium? Tenang, aman kok. Contoh pesan yang nanti terkirim ke WhatsApp admin:</p>
             <pre>{exampleMessage}</pre>
-            <p>Tinggal isi nama dan email kamu di kolom Data Pembeli, pilih varian dan jumlah, lalu tap Order. Beres!</p>
+            <p>Tinggal isi nama dan email kamu di kolom Data Pembeli, pilih varian dan jumlah, lalu tap Order. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
           </div>
         )}
       </div>

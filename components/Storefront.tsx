@@ -68,7 +68,7 @@ type PendingOrder = {
   variants?: PendingVariant[];
   variantId?: string;
   quantity?: number;
-  build: (info: BuyerInfo, variantId?: string) => string;
+  build: (info: BuyerInfo, variantId?: string, quantity?: number) => string;
 };
 
 function ProductCard({
@@ -84,19 +84,22 @@ function ProductCard({
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants[0];
-  const unitPrice = selectedVariant ? selectedVariant.price : product.price;
+  const variantPrices = variants.map((variant) => variant.price).filter((price): price is number => price !== null);
+  const unitPrice = variants.length > 0
+    ? (variantPrices.length > 0 ? Math.min(...variantPrices) : null)
+    : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
   const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
-  const orderMessage = (info: BuyerInfo, variantId?: string) => {
+  const orderMessage = (info: BuyerInfo, variantId?: string, qty = quantity) => {
     const variant = variants.find((item) => item.id === variantId) ?? selectedVariant;
     const price = variant ? variant.price : product.price;
     const priceText = price === null ? "Tanya admin" : rupiah(price);
-    const total = price === null ? "Tanya admin" : rupiah(price * quantity);
+    const total = price === null ? "Tanya admin" : rupiah(price * qty);
     return [
       "⚡━━━ ORDER BARU ━━━⚡",
       `★ Produk: ${product.name}`,
       ...(variant ? [`★ Varian: ${variant.name}`] : []),
-      `★ Jumlah: ${quantity}`,
+      `★ Jumlah: ${qty}`,
       `★ Harga satuan: ${priceText}`,
       `★ Total: ${total}`,
       `◆ Nama: ${info.name.trim()}`,
@@ -106,13 +109,13 @@ function ProductCard({
       "⚔ GAS PROSES ⚔",
     ].join("\n");
   };
-  const newBuyerMessage = (info: BuyerInfo, variantId?: string) => {
+  const newBuyerMessage = (info: BuyerInfo, variantId?: string, qty = quantity) => {
     const variant = variants.find((item) => item.id === variantId) ?? selectedVariant;
     return [
       "◆ PEMBELI BARU ◆",
       "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
       `Produk yang aku mau: ${product.name}${variant ? ` (${variant.name})` : ""}`,
-      `Jumlah: ${quantity}`,
+      `Jumlah: ${qty}`,
       `Nama: ${info.name.trim()}`,
       `Email: ${info.email.trim()}`,
       `Tanggal: ${todayText()}`,
@@ -134,47 +137,11 @@ function ProductCard({
         <h3 className="product-name">{product.name}</h3>
         <p className="product-desc">{product.description}</p>
 
-        {variants.length > 0 && (
-          <div className="variant-picker" aria-label={`Pilih varian ${product.name}`}>
-            <span className="picker-label">Pilih varian</span>
-            <div className="variant-options">
-              {variants.map((variant) => (
-                <button
-                  key={variant.id}
-                  type="button"
-                  className={`variant-chip ${selectedVariant?.id === variant.id ? "active" : ""}`}
-                  onClick={() => setSelectedVariantId(variant.id)}
-                  aria-pressed={selectedVariant?.id === variant.id}
-                >
-                  <span>{variant.name}</span>
-                  <small>{variant.price === null ? "Tanya admin" : rupiah(variant.price)}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
-        <div className="quantity-row">
-          <span className="picker-label">Jumlah</span>
-          <div className="quantity-stepper">
-            <button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Kurangi jumlah">−</button>
-            <input
-              aria-label={`Jumlah ${product.name}`}
-              inputMode="numeric"
-              value={quantity}
-              onChange={(event) => {
-                const next = Number(event.target.value.replace(/\D/g, ""));
-                setQuantity(Number.isFinite(next) ? Math.min(99, Math.max(1, next || 1)) : 1);
-              }}
-            />
-            <button type="button" onClick={() => setQuantity(Math.min(99, quantity + 1))} aria-label="Tambah jumlah">+</button>
-          </div>
-        </div>
 
-        <div className="price-summary">
-          <span>{unitPriceText} / pcs</span>
-          <strong>Total {totalText}</strong>
-        </div>
+        <p className="product-price">
+          {variants.length > 0 ? `Mulai ${unitPriceText}` : unitPriceText}
+        </p>
         <button
           type="button"
           className="lively-button product-order"
@@ -228,6 +195,7 @@ export default function Storefront({
   const [buyerError, setBuyerError] = useState("");
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const [pendingVariantId, setPendingVariantId] = useState<string | undefined>(undefined);
+  const [pendingQuantity, setPendingQuantity] = useState(1);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
@@ -242,6 +210,7 @@ export default function Storefront({
   const openPending = (order: PendingOrder) => {
     setBuyerError("");
     setPendingVariantId(order.variantId ?? order.variants?.[0]?.id);
+    setPendingQuantity(order.quantity ?? 1);
     setPending(order);
   };
   const sendPending = () => {
@@ -250,7 +219,7 @@ export default function Storefront({
       setBuyerError("Isi nama dan email dulu ya, email wajib diisi.");
       return;
     }
-    const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote }, pendingVariantId);
+    const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote }, pendingVariantId, pendingQuantity);
     window.open(`${waBase}?text=${encodeURIComponent(message)}`, "_blank");
     setPending(null);
   };
@@ -413,7 +382,7 @@ export default function Storefront({
                 </div>
                 {(() => {
                   const variant = pending.variants.find((item) => item.id === pendingVariantId);
-                  const qty = pending.quantity ?? 1;
+                  const qty = pendingQuantity;
                   if (!variant) return null;
                   return (
                     <div className="price-summary">
@@ -422,6 +391,24 @@ export default function Storefront({
                     </div>
                   );
                 })()}
+              </div>
+            )}
+            {pending.quantity !== undefined && (
+              <div className="quantity-row">
+                <span className="picker-label">Jumlah</span>
+                <div className="quantity-stepper">
+                  <button type="button" onClick={() => setPendingQuantity(Math.max(1, pendingQuantity - 1))} aria-label="Kurangi jumlah">−</button>
+                  <input
+                    aria-label="Jumlah"
+                    inputMode="numeric"
+                    value={pendingQuantity}
+                    onChange={(event) => {
+                      const next = Number(event.target.value.replace(/\D/g, ""));
+                      setPendingQuantity(Number.isFinite(next) ? Math.min(99, Math.max(1, next || 1)) : 1);
+                    }}
+                  />
+                  <button type="button" onClick={() => setPendingQuantity(Math.min(99, pendingQuantity + 1))} aria-label="Tambah jumlah">+</button>
+                </div>
               </div>
             )}
             <label>

@@ -65,6 +65,7 @@ function toDraft(product: Product): ProductDraft {
 export default function OwnerPanel() {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<"profil" | "produk" | "pengaturan">("profil");
+  const [openProduct, setOpenProduct] = useState<number | "new" | null>(null);
   const [profile, setProfile] = useState<StoreProfile | null>(null);
   const [products, setProducts] = useState<ProductDraft[]>([]);
   const [newProduct, setNewProduct] = useState<ProductDraft>(emptyProduct);
@@ -545,15 +546,42 @@ export default function OwnerPanel() {
 
         {tab === "produk" && (
           <div className="form-grid">
-            {products.map((draft, index) =>
-              productEditor(
-                draft,
-                (next) => setProducts(products.map((item, i) => (i === index ? next : item))),
-                null,
-                () => undefined,
-              ),
-            )}
-            {productEditor(newProduct, setNewProduct, newProductFile, setNewProductFile, true)}
+            <button
+              type="button"
+              className="primary-btn"
+              onClick={() => setOpenProduct(openProduct === "new" ? null : "new")}
+            >
+              {openProduct === "new" ? "Tutup" : "+ Tambah Produk"}
+            </button>
+            {openProduct === "new" &&
+              productEditor(newProduct, setNewProduct, newProductFile, setNewProductFile, true)}
+            {products.map((draft, index) => (
+              <div key={draft.id ?? index}>
+                <button
+                  type="button"
+                  className="product-row"
+                  onClick={() => setOpenProduct(openProduct === index ? null : index)}
+                  aria-expanded={openProduct === index}
+                >
+                  <span className="product-row-name">{draft.name || "Produk"}</span>
+                  <span className="product-row-meta">
+                    {draft.variants.length > 0
+                      ? `${draft.variants.length} varian`
+                      : draft.price
+                        ? `Rp${Number(draft.price).toLocaleString("id-ID")}`
+                        : "Tanya admin"}
+                  </span>
+                  <span className="product-row-toggle">{openProduct === index ? "Tutup" : "Edit"}</span>
+                </button>
+                {openProduct === index &&
+                  productEditor(
+                    draft,
+                    (next) => setProducts(products.map((item, i) => (i === index ? next : item))),
+                    null,
+                    () => undefined,
+                  )}
+              </div>
+            ))}
           </div>
         )}
 

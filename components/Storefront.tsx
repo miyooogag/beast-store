@@ -83,16 +83,13 @@ function ProductCard({
     "⚔ GAS PROSES ⚔",
   ].join("\n");
   const exampleMessage = [
-    "⚡━━━ ORDER BARU ━━━⚡",
-    `★ Produk: ${product.name}`,
-    ...(selectedVariant ? [`★ Varian: ${selectedVariant.name}`] : []),
-    `★ Jumlah: ${quantity}`,
-    `★ Harga satuan: ${unitPriceText}`,
-    `★ Total: ${totalText}`,
-    "◆ Nama: Budi",
-    "◆ Email: budi@gmail.com",
-    "◆ Pesan tambahan: -",
-    "⚔ GAS PROSES ⚔",
+    "◆ PEMBELI BARU ◆",
+    "Halo kak, aku baru pertama kali order apk premium, belum paham caranya.",
+    `Produk yang aku mau: ${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ""}`,
+    `Jumlah: ${quantity}`,
+    `Nama: ${buyerName.trim() || "(isi nama kamu)"}`,
+    `Email: ${buyerEmail.trim() || "(isi email kamu)"}`,
+    "Tolong dibantu ya kak, aku masih ragu-ragu.",
   ].join("\n");
 
   return (
@@ -171,13 +168,28 @@ function ProductCard({
           onClick={() => setShowExample(!showExample)}
           aria-expanded={showExample}
         >
-          {showExample ? "Tutup contoh" : "Baru pertama kali order? Lihat contoh format"}
+          {showExample ? "Tutup" : "Baru pertama kali order? Tekan ini"}
         </button>
         {showExample && (
           <div className="example-box">
-            <p>Baru pertama kali beli apk premium? Tenang, aman kok. Contoh pesan yang nanti terkirim ke WhatsApp admin:</p>
+            <p>Baru pertama kali beli apk premium? Tenang, aman kok. Pakai format khusus pembeli baru ini aja:</p>
             <pre>{exampleMessage}</pre>
-            <p>Tinggal isi nama dan email kamu di kolom Data Pembeli, pilih varian dan jumlah, lalu tap Order. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
+            <p>Isi nama dan email kamu di kolom Data Pembeli, lalu tekan tombol di bawah. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
+            <a
+              className="lively-button product-order"
+              href={`${waBase}?text=${encodeURIComponent(exampleMessage)}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: "grid", placeItems: "center" }}
+              onClick={(event) => {
+                if (!buyerName.trim() || !validEmail(buyerEmail)) {
+                  event.preventDefault();
+                  onNeedBuyerInfo();
+                }
+              }}
+            >
+              <span>Kirim format ini ke WhatsApp</span>
+            </a>
           </div>
         )}
       </div>

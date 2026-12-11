@@ -71,6 +71,61 @@ type PendingOrder = {
   build: (info: BuyerInfo, variantId?: string, quantity?: number) => string;
 };
 
+type JasaPackage = {
+  id: string;
+  name: string;
+  price: number;
+  tag?: string;
+  features: string[];
+  needHours: boolean;
+};
+
+const JASA_PACKAGES: JasaPackage[] = [
+  {
+    id: "basic",
+    name: "BASIC",
+    price: 15000,
+    tag: "PROMO",
+    needHours: false,
+    features: [
+      "Web toko: profil + katalog produk",
+      "Tombol order langsung ke WhatsApp",
+      "Produk diisi sekali di awal",
+      "Revisi 1x minor",
+      "Tanpa panel owner",
+    ],
+  },
+  {
+    id: "standard",
+    name: "STANDARD",
+    price: 50000,
+    needHours: true,
+    features: [
+      "Web toko + panel owner pakai PIN",
+      "Edit produk, harga, varian, foto sendiri",
+      "Popup order: nama + email + pilih varian, harga otomatis",
+      "Format WA otomatis + tanggal",
+      "QR pembayaran bisa disimpan pembeli",
+      "Jam operasional Buka/Tutup otomatis",
+      "Revisi 3 hari",
+    ],
+  },
+  {
+    id: "premium",
+    name: "PREMIUM",
+    price: 100000,
+    needHours: true,
+    features: [
+      "Semua fitur Standard",
+      "Tema custom sesuai request",
+      "Tombol bantuan pembeli baru",
+      "Format claim garansi otomatis",
+      "Penjelasan kata-kata premium",
+      "Revisi 7 hari",
+    ],
+  },
+];
+
 function ProductCard({
   product,
   waBase,
@@ -196,6 +251,9 @@ export default function Storefront({
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const [pendingVariantId, setPendingVariantId] = useState<string | undefined>(undefined);
   const [pendingQuantity, setPendingQuantity] = useState(1);
+  const [jasaPkg, setJasaPkg] = useState<JasaPackage | null>(null);
+  const [jasa, setJasa] = useState({ name: "", email: "", store: "", wa: "", hours: "", products: "", theme: "" });
+  const [jasaError, setJasaError] = useState("");
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
@@ -222,6 +280,37 @@ export default function Storefront({
     const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote }, pendingVariantId, pendingQuantity);
     window.open(`${waBase}?text=${encodeURIComponent(message)}`, "_blank");
     setPending(null);
+  };
+  const sendJasa = () => {
+    if (!jasaPkg) return;
+    if (!jasa.name.trim() || !validEmail(jasa.email) || !jasa.store.trim() || !jasa.wa.trim()) {
+      setJasaError("Isi nama, email, nama toko, dan nomor WA dulu ya.");
+      return;
+    }
+    const message = [
+      "⚡━━ ORDER JASA BUAT WEB ━━⚡",
+      `★ Paket: ${jasaPkg.name}${jasaPkg.tag ? ` (${jasaPkg.tag})` : ""}`,
+      `★ Harga: ${rupiah(jasaPkg.price)}`,
+      `★ DP 50%: ${rupiah(jasaPkg.price / 2)}`,
+      "",
+      "Yang saya dapat:",
+      ...jasaPkg.features.map((feature) => `- ${feature}`),
+      "",
+      "Data toko saya:",
+      `◆ Nama: ${jasa.name.trim()}`,
+      `◆ Email: ${jasa.email.trim()}`,
+      `◆ Nama toko: ${jasa.store.trim()}`,
+      `◆ Nomor WA order: ${jasa.wa.trim()}`,
+      ...(jasaPkg.needHours ? [`◆ Jam operasional: ${jasa.hours.trim() || "-"}`] : []),
+      `◆ Produk + harga: ${jasa.products.trim() || "-"}`,
+      `◆ Tema/warna: ${jasa.theme.trim() || "-"}`,
+      "◆ Foto/logo toko: (kirim setelah pesan ini)",
+      ...(jasaPkg.needHours ? ["◆ QR pembayaran: (kirim setelah pesan ini)"] : []),
+      `◆ Tanggal: ${todayText()}`,
+      "⚔ GAS PROSES ⚔",
+    ].join("\n");
+    window.open(`${waBase}?text=${encodeURIComponent(message)}`, "_blank");
+    setJasaPkg(null);
   };
 
   return (
@@ -341,6 +430,41 @@ export default function Storefront({
           <span>Simpan QR</span>
         </a>
         <p className="qr-note">Transfer sesuai total order, lalu kirim bukti ke WhatsApp admin.</p>
+      </section>
+
+      <section className="glossary" aria-label="Jasa buat web toko">
+        <h2>⚡ JASA BUAT WEB TOKO ⚡</h2>
+        <p style={{ margin: "0 0 14px", color: "var(--muted)", fontSize: 13, textAlign: "center" }}>
+          Mau web toko kayak ini? Pilih paketnya, isi formatnya, langsung terkirim ke WhatsApp admin.
+          DP 50% dulu, link owner + PIN dikirim setelah lunas.
+        </p>
+        <div style={{ display: "grid", gap: 12 }}>
+          {JASA_PACKAGES.map((pkg) => (
+            <article
+              key={pkg.id}
+              style={{ border: "1px solid var(--border, #2a2a2e)", borderRadius: 14, padding: 14, textAlign: "left" }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                <strong style={{ fontSize: 16 }}>★ {pkg.name}{pkg.tag ? ` (${pkg.tag})` : ""}</strong>
+                <strong style={{ fontSize: 16 }}>{rupiah(pkg.price)}</strong>
+              </div>
+              <p style={{ margin: "8px 0 4px", fontSize: 13, fontWeight: 700 }}>Yang kakak dapat:</p>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
+                {pkg.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="lively-button product-order"
+                style={{ display: "grid", placeItems: "center", marginTop: 12, width: "100%" }}
+                onClick={() => { setJasaError(""); setJasaPkg(pkg); }}
+              >
+                <span>Order Paket {pkg.name}</span>
+              </button>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="glossary" aria-label="Claim garansi">
@@ -472,6 +596,61 @@ export default function Storefront({
               <span>Kirim ke WhatsApp</span>
             </button>
             <button type="button" className="example-button" onClick={() => setPending(null)}>
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {jasaPkg && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={`Order jasa web paket ${jasaPkg.name}`}>
+          <div className="modal-card">
+            <h2>Order Paket {jasaPkg.name}</h2>
+            <p>
+              Harga {rupiah(jasaPkg.price)}, DP 50% = {rupiah(jasaPkg.price / 2)}.
+              Isi data toko kakak, formatnya langsung terkirim ke WhatsApp admin.
+              Foto/logo{jasaPkg.needHours ? " dan QR pembayaran" : ""} dikirim setelah pesan ini.
+            </p>
+            <label>
+              <span>Nama</span>
+              <input value={jasa.name} onChange={(e) => setJasa({ ...jasa, name: e.target.value })} placeholder="Nama kakak" autoComplete="name" autoFocus />
+            </label>
+            <label>
+              <span>Email (wajib)</span>
+              <input value={jasa.email} onChange={(e) => setJasa({ ...jasa, email: e.target.value })} placeholder="email@contoh.com" type="email" inputMode="email" autoComplete="email" required />
+            </label>
+            <label>
+              <span>Nama toko</span>
+              <input value={jasa.store} onChange={(e) => setJasa({ ...jasa, store: e.target.value })} placeholder="Nama toko kakak" />
+            </label>
+            <label>
+              <span>Nomor WA order</span>
+              <input value={jasa.wa} onChange={(e) => setJasa({ ...jasa, wa: e.target.value })} placeholder="08xxxxxxxxxx" inputMode="tel" autoComplete="tel" />
+            </label>
+            {jasaPkg.needHours && (
+              <label>
+                <span>Jam operasional</span>
+                <input value={jasa.hours} onChange={(e) => setJasa({ ...jasa, hours: e.target.value })} placeholder="Contoh: 08.00–23.00" />
+              </label>
+            )}
+            <label>
+              <span>Produk + harga{jasaPkg.needHours ? " + varian" : ""}</span>
+              <input value={jasa.products} onChange={(e) => setJasa({ ...jasa, products: e.target.value })} placeholder="Contoh: Canva Pro Rp5.000, Netflix Rp20.000" />
+            </label>
+            <label>
+              <span>Tema/warna</span>
+              <input value={jasa.theme} onChange={(e) => setJasa({ ...jasa, theme: e.target.value })} placeholder="Contoh: hitam elegan" />
+            </label>
+            {jasaError && <p className="buyer-error" role="alert">{jasaError}</p>}
+            <button
+              type="button"
+              className="lively-button product-order"
+              style={{ display: "grid", placeItems: "center" }}
+              onClick={sendJasa}
+            >
+              <span>Kirim ke WhatsApp</span>
+            </button>
+            <button type="button" className="example-button" onClick={() => setJasaPkg(null)}>
               Batal
             </button>
           </div>

@@ -43,6 +43,19 @@ function VerifiedBadge() {
 }
 
 
+function todayText() {
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date()) + " WIB";
+}
+
 function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
@@ -81,6 +94,7 @@ function ProductCard({
       `◆ Nama: ${info.name.trim()}`,
       `◆ Email: ${info.email.trim()}`,
       `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
+      `◆ Tanggal: ${todayText()}`,
       "⚔ GAS PROSES ⚔",
     ].join("\n");
   const newBuyerMessage = (info: BuyerInfo) =>
@@ -91,6 +105,7 @@ function ProductCard({
       `Jumlah: ${quantity}`,
       `Nama: ${info.name.trim()}`,
       `Email: ${info.email.trim()}`,
+      `Tanggal: ${todayText()}`,
       "Tolong dibantu ya bang, aku masih ragu-ragu.",
     ].join("\n");
 
@@ -159,17 +174,16 @@ function ProductCard({
         >
           <span>Order</span>
         </button>
-        <a
+        <button
+          type="button"
           className="example-button"
-          style={{ display: "grid", placeItems: "center", textDecoration: "none" }}
-          href={`${waBase}?text=${encodeURIComponent(
-            newBuyerMessage({ name: "", email: "", note: "" }),
-          )}`}
-          target="_blank"
-          rel="noreferrer"
+          style={{ display: "grid", placeItems: "center" }}
+          onClick={() =>
+            onOrder({ title: "Mau bantuan?", withNote: false, build: newBuyerMessage })
+          }
         >
           Baru pertama kali order? Mau bantuan?
-        </a>
+        </button>
       </div>
     </article>
   );
@@ -269,6 +283,7 @@ export default function Storefront({
                     `◆ Nama: ${info.name.trim()}`,
                     `◆ Email: ${info.email.trim()}`,
                     `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
+                    `◆ Tanggal: ${todayText()}`,
                     "⚔ GAS PROSES ⚔",
                   ].join("\n"),
               })
@@ -336,6 +351,7 @@ export default function Storefront({
                   `★ Email: ${info.email.trim()}`,
                   "★ Kendala: ",
                   "★ Bukti screenshot: (kirim setelah pesan ini)",
+                  `★ Tanggal claim: ${todayText()}`,
                 ].join("\n"),
             })
           }

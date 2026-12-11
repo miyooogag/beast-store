@@ -98,7 +98,7 @@ const JASA_PACKAGES: JasaPackage[] = [
   {
     id: "standard",
     name: "STANDARD",
-    price: 50000,
+    price: 25000,
     needHours: true,
     features: [
       "Web toko + panel owner pakai PIN",
@@ -113,7 +113,7 @@ const JASA_PACKAGES: JasaPackage[] = [
   {
     id: "premium",
     name: "PREMIUM",
-    price: 100000,
+    price: 50000,
     needHours: true,
     features: [
       "Semua fitur Standard",
@@ -130,11 +130,24 @@ function ProductCard({
   product,
   waBase,
   onOrder,
+  onJasa,
 }: {
   product: Product;
   waBase: string;
   onOrder: (pending: PendingOrder) => void;
+  onJasa: (pkg: JasaPackage) => void;
 }) {
+  const isJasa = /jasa.*web/i.test(product.name);
+  const jasaPackageFor = (variantName?: string) => {
+    const key = (variantName ?? "").toLowerCase();
+    const base = key.includes("premium")
+      ? JASA_PACKAGES[2]
+      : key.includes("standar") || key.includes("standard")
+        ? JASA_PACKAGES[1]
+        : JASA_PACKAGES[0];
+    const variant = (product.variants ?? []).find((item) => item.name === variantName);
+    return variant?.price != null ? { ...base, price: variant.price } : base;
+  };
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -202,7 +215,9 @@ function ProductCard({
           className="lively-button product-order"
           style={{ display: "grid", placeItems: "center" }}
           onClick={() =>
-            onOrder({
+            isJasa
+              ? onJasa(jasaPackageFor(selectedVariant?.name))
+              : onOrder({
               title: `Order ${product.name}`,
               withNote: true,
               variants: variants.map((variant) => ({ id: variant.id, name: variant.name, price: variant.price })),
@@ -373,7 +388,7 @@ export default function Storefront({
 
       <section className="catalog" aria-label="Katalog produk">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} />
+          <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} onJasa={(pkg) => { setJasaError(""); setJasaPkg(pkg); }} />
         ))}
       </section>
 
@@ -589,6 +604,26 @@ export default function Storefront({
               Isi data toko kakak, formatnya langsung terkirim ke WhatsApp admin.
               Foto/logo{jasaPkg.needHours ? " dan QR pembayaran" : ""} dikirim setelah pesan ini.
             </p>
+            <div className="variant-picker" aria-label="Pilih paket jasa web">
+              <span className="picker-label">Pilih paket</span>
+              <div className="variant-options">
+                {JASA_PACKAGES.map((pkg) => (
+                  <button
+                    key={pkg.id}
+                    type="button"
+                    className={`variant-chip ${jasaPkg.id === pkg.id ? "active" : ""}`}
+                    onClick={() => setJasaPkg(pkg)}
+                    aria-pressed={jasaPkg.id === pkg.id}
+                  >
+                    <span>{pkg.name}</span>
+                    <small>{rupiah(pkg.price)}</small>
+                  </button>
+                ))}
+              </div>
+              <div className="price-summary">
+                <span>Yang kakak dapat: {jasaPkg.features.join(", ")}</span>
+              </div>
+            </div>
             <label>
               <span>Nama</span>
               <input value={jasa.name} onChange={(e) => setJasa({ ...jasa, name: e.target.value })} placeholder="Nama kakak" autoComplete="name" autoFocus />

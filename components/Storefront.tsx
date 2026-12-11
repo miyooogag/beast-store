@@ -52,12 +52,14 @@ function ProductCard({
   waBase,
   buyerName,
   buyerEmail,
+  buyerNote,
   onNeedBuyerInfo,
 }: {
   product: Product;
   waBase: string;
   buyerName: string;
   buyerEmail: string;
+  buyerNote: string;
   onNeedBuyerInfo: () => void;
 }) {
   const variants = product.variants ?? [];
@@ -76,6 +78,7 @@ function ProductCard({
     `★ Total: ${totalText}`,
     `◆ Nama: ${buyerName.trim()}`,
     `◆ Email: ${buyerEmail.trim()}`,
+    `◆ Pesan tambahan: ${buyerNote.trim() || "-"}`,
     "⚔ GAS PROSES ⚔",
   ].join("\n");
 
@@ -164,6 +167,7 @@ export default function Storefront({
   const [now, setNow] = useState(() => new Date());
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerNote, setBuyerNote] = useState("");
   const [buyerError, setBuyerError] = useState("");
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -181,6 +185,7 @@ export default function Storefront({
     "★ Halo, mau order",
     `◆ Nama: ${buyerName.trim()}`,
     `◆ Email: ${buyerEmail.trim()}`,
+    `◆ Pesan tambahan: ${buyerNote.trim() || "-"}`,
     "⚔ GAS PROSES ⚔",
   ].join("\n");
   const generalOrder = `${waBase}?text=${encodeURIComponent(generalMessage)}`;
@@ -277,6 +282,14 @@ export default function Storefront({
             required
           />
         </label>
+        <label>
+          <span>Pesan tambahan (boleh kosong)</span>
+          <input
+            value={buyerNote}
+            onChange={(event) => setBuyerNote(event.target.value)}
+            placeholder="Ada pesan tambahan?"
+          />
+        </label>
         {buyerError && <p className="buyer-error" role="alert">{buyerError}</p>}
       </section>
 
@@ -295,6 +308,7 @@ export default function Storefront({
             waBase={waBase}
             buyerName={buyerName}
             buyerEmail={buyerEmail}
+            buyerNote={buyerNote}
             onNeedBuyerInfo={needBuyerInfo}
           />
         ))}

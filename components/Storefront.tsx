@@ -47,20 +47,19 @@ function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+type BuyerInfo = { name: string; email: string; note: string };
+type PendingOrder = {
+  title: string;
+  withNote: boolean;
+  build: (info: BuyerInfo) => string;
+};
+
 function ProductCard({
   product,
-  waBase,
-  buyerName,
-  buyerEmail,
-  buyerNote,
-  onNeedBuyerInfo,
+  onOrder,
 }: {
   product: Product;
-  waBase: string;
-  buyerName: string;
-  buyerEmail: string;
-  buyerNote: string;
-  onNeedBuyerInfo: () => void;
+  onOrder: (pending: PendingOrder) => void;
 }) {
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
@@ -70,27 +69,30 @@ function ProductCard({
   const unitPrice = selectedVariant ? selectedVariant.price : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
   const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
-  const message = [
-    "⚡━━━ ORDER BARU ━━━⚡",
-    `★ Produk: ${product.name}`,
-    ...(selectedVariant ? [`★ Varian: ${selectedVariant.name}`] : []),
-    `★ Jumlah: ${quantity}`,
-    `★ Harga satuan: ${unitPriceText}`,
-    `★ Total: ${totalText}`,
-    `◆ Nama: ${buyerName.trim()}`,
-    `◆ Email: ${buyerEmail.trim()}`,
-    `◆ Pesan tambahan: ${buyerNote.trim() || "-"}`,
-    "⚔ GAS PROSES ⚔",
-  ].join("\n");
-  const exampleMessage = [
-    "◆ PEMBELI BARU ◆",
-    "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
-    `Produk yang aku mau: ${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ""}`,
-    `Jumlah: ${quantity}`,
-    `Nama: ${buyerName.trim() || "(isi nama kamu)"}`,
-    `Email: ${buyerEmail.trim() || "(isi email kamu)"}`,
-    "Tolong dibantu ya bang, aku masih ragu-ragu.",
-  ].join("\n");
+  const orderMessage = (info: BuyerInfo) =>
+    [
+      "⚡━━━ ORDER BARU ━━━⚡",
+      `★ Produk: ${product.name}`,
+      ...(selectedVariant ? [`★ Varian: ${selectedVariant.name}`] : []),
+      `★ Jumlah: ${quantity}`,
+      `★ Harga satuan: ${unitPriceText}`,
+      `★ Total: ${totalText}`,
+      `◆ Nama: ${info.name.trim()}`,
+      `◆ Email: ${info.email.trim()}`,
+      `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
+      "⚔ GAS PROSES ⚔",
+    ].join("\n");
+  const newBuyerMessage = (info: BuyerInfo) =>
+    [
+      "◆ PEMBELI BARU ◆",
+      "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
+      `Produk yang aku mau: ${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ""}`,
+      `Jumlah: ${quantity}`,
+      `Nama: ${info.name.trim() || "(isi nama kamu)"}`,
+      `Email: ${info.email.trim() || "(isi email kamu)"}`,
+      "Tolong dibantu ya bang, aku masih ragu-ragu.",
+    ].join("\n");
+  const exampleMessage = newBuyerMessage({ name: "", email: "", note: "" });
 
   return (
     <article className="product-card">
@@ -147,21 +149,16 @@ function ProductCard({
           <span>{unitPriceText} / pcs</span>
           <strong>Total {totalText}</strong>
         </div>
-        <a
+        <button
+          type="button"
           className="lively-button product-order"
-          href={`${waBase}?text=${encodeURIComponent(message)}`}
-          target="_blank"
-          rel="noreferrer"
           style={{ display: "grid", placeItems: "center" }}
-          onClick={(event) => {
-            if (!buyerName.trim() || !validEmail(buyerEmail)) {
-              event.preventDefault();
-              onNeedBuyerInfo();
-            }
-          }}
+          onClick={() =>
+            onOrder({ title: `Order ${product.name}`, withNote: true, build: orderMessage })
+          }
         >
           <span>Order</span>
-        </a>
+        </button>
         <button
           type="button"
           className="example-button"
@@ -174,22 +171,17 @@ function ProductCard({
           <div className="example-box">
             <p>Baru pertama kali beli apk premium? Tenang, aman kok. Pakai format khusus pembeli baru ini aja:</p>
             <pre>{exampleMessage}</pre>
-            <p>Isi nama dan email kamu di kolom Data Pembeli, lalu tekan tombol di bawah. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
-            <a
+            <p>Tekan tombol di bawah, isi nama dan email, formatnya langsung terkirim. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
+            <button
+              type="button"
               className="lively-button product-order"
-              href={`${waBase}?text=${encodeURIComponent(exampleMessage)}`}
-              target="_blank"
-              rel="noreferrer"
               style={{ display: "grid", placeItems: "center" }}
-              onClick={(event) => {
-                if (!buyerName.trim() || !validEmail(buyerEmail)) {
-                  event.preventDefault();
-                  onNeedBuyerInfo();
-                }
-              }}
+              onClick={() =>
+                onOrder({ title: "Pembeli Baru", withNote: false, build: newBuyerMessage })
+              }
             >
               <span>Kirim format ini ke WhatsApp</span>
-            </a>
+            </button>
           </div>
         )}
       </div>
@@ -209,6 +201,7 @@ export default function Storefront({
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerNote, setBuyerNote] = useState("");
   const [buyerError, setBuyerError] = useState("");
+  const [pending, setPending] = useState<PendingOrder | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
@@ -220,18 +213,19 @@ export default function Storefront({
   }, [now, profile.close_time, profile.open_time]);
 
   const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
-  const generalMessage = [
-    "⚡━━━ ORDER BARU ━━━⚡",
-    "★ Halo, mau order",
-    `◆ Nama: ${buyerName.trim()}`,
-    `◆ Email: ${buyerEmail.trim()}`,
-    `◆ Pesan tambahan: ${buyerNote.trim() || "-"}`,
-    "⚔ GAS PROSES ⚔",
-  ].join("\n");
-  const generalOrder = `${waBase}?text=${encodeURIComponent(generalMessage)}`;
-  const needBuyerInfo = () => {
-    setBuyerError("Isi nama dan email dulu ya, email wajib diisi.");
-    document.getElementById("data-pembeli")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const openPending = (order: PendingOrder) => {
+    setBuyerError("");
+    setPending(order);
+  };
+  const sendPending = () => {
+    if (!pending) return;
+    if (!buyerName.trim() || !validEmail(buyerEmail)) {
+      setBuyerError("Isi nama dan email dulu ya, email wajib diisi.");
+      return;
+    }
+    const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote });
+    window.open(`${waBase}?text=${encodeURIComponent(message)}`, "_blank");
+    setPending(null);
   };
 
   return (
@@ -275,17 +269,24 @@ export default function Storefront({
             <div className="stat"><strong>DANA</strong><span>Pembayaran</span></div>
           </div>
 
-          <a
+          <button
+            type="button"
             className="lively-button main-order"
-            href={generalOrder}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => {
-              if (!buyerName.trim() || !validEmail(buyerEmail)) {
-                event.preventDefault();
-                needBuyerInfo();
-              }
-            }}
+            onClick={() =>
+              openPending({
+                title: "Order via WhatsApp",
+                withNote: true,
+                build: (info) =>
+                  [
+                    "⚡━━━ ORDER BARU ━━━⚡",
+                    "★ Halo bang, mau order",
+                    `◆ Nama: ${info.name.trim()}`,
+                    `◆ Email: ${info.email.trim()}`,
+                    `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
+                    "⚔ GAS PROSES ⚔",
+                  ].join("\n"),
+              })
+            }
           >
             <span className="chat-icon" aria-hidden="true">
               <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
@@ -294,44 +295,10 @@ export default function Storefront({
               </svg>
             </span>
             <span>Order via WhatsApp</span>
-          </a>
+          </button>
         </div>
       </section>
 
-      <section className="buyer-form" id="data-pembeli" aria-label="Data pembeli">
-        <h2>Data Pembeli</h2>
-        <p>Isi dulu sebelum order. Email wajib diisi ya.</p>
-        <label>
-          <span>Nama</span>
-          <input
-            value={buyerName}
-            onChange={(event) => setBuyerName(event.target.value)}
-            placeholder="Nama kamu"
-            autoComplete="name"
-          />
-        </label>
-        <label>
-          <span>Email (wajib)</span>
-          <input
-            value={buyerEmail}
-            onChange={(event) => setBuyerEmail(event.target.value)}
-            placeholder="email@contoh.com"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            required
-          />
-        </label>
-        <label>
-          <span>Pesan tambahan (boleh kosong)</span>
-          <input
-            value={buyerNote}
-            onChange={(event) => setBuyerNote(event.target.value)}
-            placeholder="Ada pesan tambahan?"
-          />
-        </label>
-        {buyerError && <p className="buyer-error" role="alert">{buyerError}</p>}
-      </section>
 
       <div className="catalog-head">
         <div>
@@ -342,15 +309,7 @@ export default function Storefront({
 
       <section className="catalog" aria-label="Katalog produk">
         {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            waBase={waBase}
-            buyerName={buyerName}
-            buyerEmail={buyerEmail}
-            buyerNote={buyerNote}
-            onNeedBuyerInfo={needBuyerInfo}
-          />
+          <ProductCard key={product.id} product={product} onOrder={openPending} />
         ))}
       </section>
 
@@ -371,37 +330,88 @@ export default function Storefront({
       <section className="glossary" aria-label="Claim garansi">
         <h2>⚔ CLAIM GARANSI ⚔</h2>
         <p style={{ margin: "0 0 12px", color: "var(--muted)", fontSize: 13, textAlign: "center" }}>
-          Akun bermasalah? Isi nama dan email di kolom Data Pembeli, lalu tekan tombol di bawah.
+          Akun bermasalah? Tekan tombol di bawah, isi nama dan email, format claim langsung terkirim.
         </p>
-        <a
+        <button
+          type="button"
           className="lively-button product-order"
-          href={`${waBase}?text=${encodeURIComponent(
-            [
-              "⚔━━ CLAIM GARANSI ━━⚔",
-              "Halo bang, mau claim garansi.",
-              `★ Nama: ${buyerName.trim()}`,
-              "★ Produk + varian: ",
-              "★ Tanggal beli: ",
-              `★ Email: ${buyerEmail.trim()}`,
-              "★ Kendala: ",
-              "★ Bukti screenshot: (kirim setelah pesan ini)",
-            ].join("\n"),
-          )}`}
-          target="_blank"
-          rel="noreferrer"
           style={{ display: "grid", placeItems: "center" }}
-          onClick={(event) => {
-            if (!buyerName.trim() || !validEmail(buyerEmail)) {
-              event.preventDefault();
-              needBuyerInfo();
-            }
-          }}
+          onClick={() =>
+            openPending({
+              title: "Claim Garansi",
+              withNote: false,
+              build: (info) =>
+                [
+                  "⚔━━ CLAIM GARANSI ━━⚔",
+                  "Halo bang, mau claim garansi.",
+                  `★ Nama: ${info.name.trim()}`,
+                  "★ Produk + varian: ",
+                  "★ Tanggal beli: ",
+                  `★ Email: ${info.email.trim()}`,
+                  "★ Kendala: ",
+                  "★ Bukti screenshot: (kirim setelah pesan ini)",
+                ].join("\n"),
+            })
+          }
         >
           <span>Claim Garansi via WhatsApp</span>
-        </a>
+        </button>
       </section>
 
       <p className="footer-note">Pembayaran DANA manual • Proses setelah pembayaran terverifikasi</p>
+
+      {pending && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={pending.title}>
+          <div className="modal-card">
+            <h2>{pending.title}</h2>
+            <p>Isi dulu ya, email wajib diisi. Habis itu langsung terkirim ke WhatsApp admin.</p>
+            <label>
+              <span>Nama</span>
+              <input
+                value={buyerName}
+                onChange={(event) => setBuyerName(event.target.value)}
+                placeholder="Nama kamu"
+                autoComplete="name"
+                autoFocus
+              />
+            </label>
+            <label>
+              <span>Email (wajib)</span>
+              <input
+                value={buyerEmail}
+                onChange={(event) => setBuyerEmail(event.target.value)}
+                placeholder="email@contoh.com"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+            {pending.withNote && (
+              <label>
+                <span>Pesan tambahan (boleh kosong)</span>
+                <input
+                  value={buyerNote}
+                  onChange={(event) => setBuyerNote(event.target.value)}
+                  placeholder="Ada pesan tambahan?"
+                />
+              </label>
+            )}
+            {buyerError && <p className="buyer-error" role="alert">{buyerError}</p>}
+            <button
+              type="button"
+              className="lively-button product-order"
+              style={{ display: "grid", placeItems: "center" }}
+              onClick={sendPending}
+            >
+              <span>Kirim ke WhatsApp</span>
+            </button>
+            <button type="button" className="example-button" onClick={() => setPending(null)}>
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -56,15 +56,16 @@ type PendingOrder = {
 
 function ProductCard({
   product,
+  waBase,
   onOrder,
 }: {
   product: Product;
+  waBase: string;
   onOrder: (pending: PendingOrder) => void;
 }) {
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
-  const [showExample, setShowExample] = useState(false);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants[0];
   const unitPrice = selectedVariant ? selectedVariant.price : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
@@ -88,11 +89,10 @@ function ProductCard({
       "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
       `Produk yang aku mau: ${product.name}${selectedVariant ? ` (${selectedVariant.name})` : ""}`,
       `Jumlah: ${quantity}`,
-      `Nama: ${info.name.trim() || "(isi nama kamu)"}`,
-      `Email: ${info.email.trim() || "(isi email kamu)"}`,
+      `Nama: ${info.name.trim()}`,
+      `Email: ${info.email.trim()}`,
       "Tolong dibantu ya bang, aku masih ragu-ragu.",
     ].join("\n");
-  const exampleMessage = newBuyerMessage({ name: "", email: "", note: "" });
 
   return (
     <article className="product-card">
@@ -159,31 +159,17 @@ function ProductCard({
         >
           <span>Order</span>
         </button>
-        <button
-          type="button"
+        <a
           className="example-button"
-          onClick={() => setShowExample(!showExample)}
-          aria-expanded={showExample}
+          style={{ display: "grid", placeItems: "center", textDecoration: "none" }}
+          href={`${waBase}?text=${encodeURIComponent(
+            newBuyerMessage({ name: "", email: "", note: "" }),
+          )}`}
+          target="_blank"
+          rel="noreferrer"
         >
-          {showExample ? "Tutup" : "Baru pertama kali order? Tekan ini"}
-        </button>
-        {showExample && (
-          <div className="example-box">
-            <p>Baru pertama kali beli apk premium? Tenang, aman kok. Pakai format khusus pembeli baru ini aja:</p>
-            <pre>{exampleMessage}</pre>
-            <p>Tekan tombol di bawah, isi nama dan email, formatnya langsung terkirim. Nanti admin bantu sampai akunnya bisa dipakai, dan ada garansinya. Nggak usah takut, nggak usah ragu.</p>
-            <button
-              type="button"
-              className="lively-button product-order"
-              style={{ display: "grid", placeItems: "center" }}
-              onClick={() =>
-                onOrder({ title: "Pembeli Baru", withNote: false, build: newBuyerMessage })
-              }
-            >
-              <span>Kirim format ini ke WhatsApp</span>
-            </button>
-          </div>
-        )}
+          Baru pertama kali order? Mau bantuan?
+        </a>
       </div>
     </article>
   );
@@ -309,7 +295,7 @@ export default function Storefront({
 
       <section className="catalog" aria-label="Katalog produk">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} onOrder={openPending} />
+          <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} />
         ))}
       </section>
 

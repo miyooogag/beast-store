@@ -43,7 +43,23 @@ function VerifiedBadge() {
 }
 
 
-function ProductCard({ product, waBase }: { product: Product; waBase: string }) {
+function validEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function ProductCard({
+  product,
+  waBase,
+  buyerName,
+  buyerEmail,
+  onNeedBuyerInfo,
+}: {
+  product: Product;
+  waBase: string;
+  buyerName: string;
+  buyerEmail: string;
+  onNeedBuyerInfo: () => void;
+}) {
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -58,6 +74,8 @@ function ProductCard({ product, waBase }: { product: Product; waBase: string }) 
     `Jumlah: ${quantity}`,
     `Harga satuan: ${unitPriceText}`,
     `Total: ${totalText}`,
+    `Nama: ${buyerName.trim()}`,
+    `Email: ${buyerEmail.trim()}`,
   ].join("\n");
 
   return (
@@ -121,6 +139,12 @@ function ProductCard({ product, waBase }: { product: Product; waBase: string }) 
           target="_blank"
           rel="noreferrer"
           style={{ display: "grid", placeItems: "center" }}
+          onClick={(event) => {
+            if (!buyerName.trim() || !validEmail(buyerEmail)) {
+              event.preventDefault();
+              onNeedBuyerInfo();
+            }
+          }}
         >
           <span>Order</span>
         </a>
@@ -137,6 +161,9 @@ export default function Storefront({
   products: Product[];
 }) {
   const [now, setNow] = useState(() => new Date());
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerError, setBuyerError] = useState("");
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
@@ -148,7 +175,16 @@ export default function Storefront({
   }, [now, profile.close_time, profile.open_time]);
 
   const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
-  const generalOrder = `${waBase}?text=${encodeURIComponent("Halo kak, mau order ya ♡")}`;
+  const generalMessage = [
+    "Halo kak, mau order ya ♡",
+    `Nama: ${buyerName.trim()}`,
+    `Email: ${buyerEmail.trim()}`,
+  ].join("\n");
+  const generalOrder = `${waBase}?text=${encodeURIComponent(generalMessage)}`;
+  const needBuyerInfo = () => {
+    setBuyerError("Isi nama dan email dulu ya, email wajib diisi.");
+    document.getElementById("data-pembeli")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
     <main className="shell">
@@ -191,7 +227,18 @@ export default function Storefront({
             <div className="stat"><strong>DANA</strong><span>Pembayaran</span></div>
           </div>
 
-          <a className="lively-button main-order" href={generalOrder} target="_blank" rel="noreferrer">
+          <a
+            className="lively-button main-order"
+            href={generalOrder}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event) => {
+              if (!buyerName.trim() || !validEmail(buyerEmail)) {
+                event.preventDefault();
+                needBuyerInfo();
+              }
+            }}
+          >
             <span className="chat-icon" aria-hidden="true">
               <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
                 <path d="M20 11.6a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
@@ -203,6 +250,33 @@ export default function Storefront({
         </div>
       </section>
 
+      <section className="buyer-form" id="data-pembeli" aria-label="Data pembeli">
+        <h2>Data Pembeli</h2>
+        <p>Isi dulu sebelum order. Email wajib diisi ya.</p>
+        <label>
+          <span>Nama</span>
+          <input
+            value={buyerName}
+            onChange={(event) => setBuyerName(event.target.value)}
+            placeholder="Nama kamu"
+            autoComplete="name"
+          />
+        </label>
+        <label>
+          <span>Email (wajib)</span>
+          <input
+            value={buyerEmail}
+            onChange={(event) => setBuyerEmail(event.target.value)}
+            placeholder="email@contoh.com"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+          />
+        </label>
+        {buyerError && <p className="buyer-error" role="alert">{buyerError}</p>}
+      </section>
+
       <div className="catalog-head">
         <div>
           <h2>Katalog Produk</h2>
@@ -212,7 +286,14 @@ export default function Storefront({
 
       <section className="catalog" aria-label="Katalog produk">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} waBase={waBase} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            waBase={waBase}
+            buyerName={buyerName}
+            buyerEmail={buyerEmail}
+            onNeedBuyerInfo={needBuyerInfo}
+          />
         ))}
       </section>
 

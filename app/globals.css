@@ -259,7 +259,9 @@ img { max-width: 100%; }
   max-width: 430px;
   border: 2px solid #e8e8e8;
   border-radius: 22px;
-  background: linear-gradient(180deg, #26262b, #17171b);
+  background:
+    linear-gradient(180deg, rgba(10,10,12,.72), rgba(10,10,12,.88)),
+    url("/popup-bg.jpg") center / cover no-repeat;
   color: #fff;
   padding: 20px 18px;
   display: grid;

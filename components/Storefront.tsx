@@ -354,34 +354,12 @@ export default function Storefront({
             <div className="stat"><strong>DANA</strong><span>Pembayaran</span></div>
           </div>
 
-          <button
-            type="button"
-            className="lively-button main-order"
-            onClick={() =>
-              openPending({
-                title: "Order via WhatsApp",
-                withNote: true,
-                build: (info) =>
-                  [
-                    "⚡━━━ ORDER BARU ━━━⚡",
-                    "★ Halo bang, mau order",
-                    `◆ Nama: ${info.name.trim()}`,
-                    `◆ Email: ${info.email.trim()}`,
-                    `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
-                    `◆ Tanggal: ${todayText()}`,
-                    "⚔ GAS PROSES ⚔",
-                  ].join("\n"),
-              })
-            }
-          >
-            <span className="chat-icon" aria-hidden="true">
-              <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
-                <path d="M20 11.6a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                <path d="M8.5 10.5c.8 2.3 2.7 4.2 5 5l1.5-1.5 3 1.2c-.3 1.7-1.5 2.5-3.2 2.3-4.8-.6-8.7-4.5-9.3-9.3C5.3 6.5 6.1 5.3 7.8 5L9 8z" fill="currentColor" />
-              </svg>
-            </span>
-            <span>Order via WhatsApp</span>
-          </button>
+          <div className="ticker" aria-label="Info toko">
+            <div className="ticker-track">
+              <span>⚡ BEAST STORE ⚡ ◆ TRUSTED SELLER ◆ ⚡ BERGARANSI FULL ⚡ ▓▒░ NO RIBET ░▒▓ ★ APK PREMIUM ★ ORDER LANGSUNG KE WHATSAPP ★ JASA BUAT WEB MULAI 15 RIBU ★&nbsp;</span>
+              <span>⚡ BEAST STORE ⚡ ◆ TRUSTED SELLER ◆ ⚡ BERGARANSI FULL ⚡ ▓▒░ NO RIBET ░▒▓ ★ APK PREMIUM ★ ORDER LANGSUNG KE WHATSAPP ★ JASA BUAT WEB MULAI 15 RIBU ★&nbsp;</span>
+            </div>
+          </div>
         </div>
       </section>
 

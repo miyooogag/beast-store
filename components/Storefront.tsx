@@ -568,8 +568,8 @@ export default function Storefront({
           <div className="modal-card">
             <h2>{pending.title}</h2>
             <p>Isi dulu ya, email wajib diisi. Habis itu langsung terkirim ke WhatsApp admin.</p>
-            {(pending.title.includes("Undangan Digital") || pending.title.includes("Web Ucapan")) && (
-              <a className="example-button" href={pending.title.includes("Undangan") ? "/demo/undangan.html" : "/demo/ucapan.html"} target="_blank" rel="noreferrer" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
+            {(pending.title.includes("Undangan Digital") || pending.title.includes("Web Ucapan") || pending.title.includes("Menu QR")) && (
+              <a className="example-button" href={pending.title.includes("Undangan") ? "/demo/undangan.html" : pending.title.includes("Menu QR") ? "/demo/menu-qr.html" : "/demo/ucapan.html"} target="_blank" rel="noreferrer" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
                 Lihat Demo
               </a>
             )}

@@ -30,3 +30,14 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ ok: true });
 }
+
+export async function GET() {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return NextResponse.json({ total: 0, today: 0, week: 0, orders: {} });
+  const { data: row } = await supabase.from("beast_products").select("description").eq("id", STATS_ID).maybeSingle();
+  let stats: Stats = { total: 0, days: {}, orders: {} };
+  if (row?.description) { try { stats = { ...stats, ...JSON.parse(row.description) }; } catch {} }
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const week = Object.entries(stats.days).sort().slice(-7).reduce((s, [, v]) => s + v, 0);
+  return NextResponse.json({ total: stats.total, today: stats.days[today] ?? 0, week, orders: stats.orders });
+}

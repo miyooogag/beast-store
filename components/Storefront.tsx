@@ -43,6 +43,15 @@ function VerifiedBadge() {
 }
 
 
+function dynamicBio(now: Date, isOpen: boolean) {
+  const hour = Math.floor(jakartaMinutes(now) / 60);
+  const greet = hour >= 4 && hour < 11 ? "◆ Selamat pagi ◆"
+    : hour >= 11 && hour < 15 ? "◆ Selamat siang ◆"
+    : hour >= 15 && hour < 19 ? "◆ Selamat sore ◆"
+    : "◆ Selamat malam ◆";
+  return isOpen ? `${greet} toko lagi buka, gas order ⚡` : `${greet} toko lagi tutup, buka lagi jam 08.00 WIB`;
+}
+
 function todayText() {
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -396,7 +405,7 @@ export default function Storefront({
             {profile.store_name} <VerifiedBadge />
           </h1>
           <p className="username">@{profile.username}</p>
-          <p className="bio">{profile.bio}</p>
+          <p className="bio">{dynamicBio(now, isOpen)}{"\n"}{profile.bio}</p>
 
           <div className="status-row">
             <span className={`pill ${isOpen ? "open" : "closed"}`}>

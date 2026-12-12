@@ -296,6 +296,7 @@ export default function Storefront({
   const [jasaPkg, setJasaPkg] = useState<JasaPackage | null>(null);
   const [jasa, setJasa] = useState({ name: "", email: "", store: "", wa: "", hours: "", products: "", theme: "" });
   const [jasaError, setJasaError] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
@@ -421,20 +422,27 @@ export default function Storefront({
         </div>
       </div>
 
-      {CATEGORIES.map((category) => {
-        const items = products.filter((product) => categoryOf(product.name) === category);
-        if (items.length === 0) return null;
-        return (
-          <section key={category} aria-label={category}>
-            <h3 className="category-head">{category}</h3>
-            <div className="catalog">
-              {items.map((product) => (
-                <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} onJasa={(pkg) => { setJasaError(""); setJasaPkg(pkg); }} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      <div className="category-tabs" role="tablist" aria-label="Kategori produk">
+        {["Semua", ...CATEGORIES.filter((category) => products.some((product) => categoryOf(product.name) === category))].map((category) => (
+          <button
+            key={category}
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === category}
+            className={`category-tab ${selectedCategory === category ? "active" : ""}`}
+            onClick={() => setSelectedCategory(category)}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+      <section className="catalog" aria-label="Katalog produk">
+        {products
+          .filter((product) => selectedCategory === "Semua" || categoryOf(product.name) === selectedCategory)
+          .map((product) => (
+            <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} onJasa={(pkg) => { setJasaError(""); setJasaPkg(pkg); }} />
+          ))}
+      </section>
 
       <section className="glossary" aria-label="Penjelasan kata-kata bagi yang belum paham">
         <h2>PENJELASAN KATA-KATA BAGI YANG BELUM PAHAM‼️📋</h2>

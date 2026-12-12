@@ -660,3 +660,17 @@ img { max-width: 100%; }
   .shell { width: min(100%, 980px); }
   .catalog { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+.category-tabs {
+  display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.category-tabs::-webkit-scrollbar { display: none; }
+.category-tab {
+  flex: none; border: 1px solid var(--line); border-radius: 999px;
+  background: #101010; color: var(--silver);
+  padding: 8px 14px; font-size: 12.5px; font-weight: 850; cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.category-tab.active { background: #fff; color: #050505; border-color: #fff; }
+.category-tab:active { transform: scale(.96); }

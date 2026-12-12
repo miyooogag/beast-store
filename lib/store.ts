@@ -145,6 +145,18 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
     const seeded = await seedApple(supabase, products.length + 1);
     if (seeded) products.push(seeded);
   }
+  const apple = products.find((product) => product.id === APPLE_ID);
+  if (apple && !apple.variants.some((variant) => /^pu\b/i.test(variant.name))) {
+    const { data: puRow } = await supabase
+      .from("beast_product_variants")
+      .insert({ product_id: APPLE_ID, name: "PU +2k", price: 2000, sort_order: 0, active: true })
+      .select("*")
+      .maybeSingle();
+    if (puRow) apple.variants.push(puRow as ProductVariant);
+  }
+  for (const product of products) {
+    product.variants.sort((a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER));
+  }
 
   return { profile, products, configured: true };
 }

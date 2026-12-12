@@ -127,7 +127,7 @@ const JASA_PACKAGES: JasaPackage[] = [
   },
 ];
 
-const CATEGORIES = ["APK Streaming", "APK Editing", "APK Musik", "APK Belajar", "Jasa", "Lainnya"];
+const CATEGORIES = ["APK Streaming", "APK Editing", "APK Musik", "APK Belajar", "APK AI", "Jasa", "Lainnya"];
 function categoryOf(name: string) {
   const n = name.toLowerCase();
   if (/jasa/.test(n)) return "Jasa";
@@ -135,6 +135,7 @@ function categoryOf(name: string) {
   if (/capcut|alight|canva|meitu|wink|picsart|lightroom/.test(n)) return "APK Editing";
   if (/apple music|spotify|joox/.test(n)) return "APK Musik";
   if (/duolingo/.test(n)) return "APK Belajar";
+  if (/chatgpt|gemini|claude/.test(n)) return "APK AI";
   return "Lainnya";
 }
 

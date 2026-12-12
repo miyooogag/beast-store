@@ -608,3 +608,20 @@ img { max-width: 100%; }
   padding: 11px;
   background: #0b0b0b;
 }
+
+/* Popup order ringkas + bisa digulir */
+.modal-card { padding: 14px 13px; gap: 9px; }
+.modal-card h2 { font-size: 17px; }
+.modal-card p { font-size: 12px; }
+.modal-card label { gap: 4px; font-size: 12.5px; }
+.modal-card input { padding: 9px 11px; font-size: 15px; border-radius: 11px; }
+.modal-card .variant-picker { margin-top: 2px; }
+.modal-card .variant-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.modal-card .variant-chip { padding: 7px 8px; border-radius: 10px; }
+.modal-card .variant-chip span { font-size: 11.5px; line-height: 1.25; }
+.modal-card .variant-chip small { font-size: 10.5px; }
+.modal-card .picker-label { font-size: 12.5px; margin-bottom: 5px; }
+.modal-card .price-summary { padding: 8px 11px; margin-top: 7px; }
+.modal-card .product-order { min-height: 38px; }
+.modal-card .example-button { padding: 8px 10px; font-size: 12.5px; }
+.modal-card .quantity-row { margin-top: 2px; }

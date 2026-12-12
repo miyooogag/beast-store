@@ -62,13 +62,14 @@ function validEmail(value: string) {
 
 type BuyerInfo = { name: string; email: string; note: string };
 type PendingVariant = { id: string; name: string; price: number | null };
+type VariantSelection = { variant: PendingVariant; quantity: number };
 type PendingOrder = {
   title: string;
   withNote: boolean;
   variants?: PendingVariant[];
   variantId?: string;
   quantity?: number;
-  build: (info: BuyerInfo, variantId?: string, quantity?: number) => string;
+  build: (info: BuyerInfo, variantId?: string, quantity?: number, selections?: VariantSelection[]) => string;
 };
 
 type JasaPackage = {
@@ -159,18 +160,23 @@ function ProductCard({
     : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
   const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
-  const orderMessage = (info: BuyerInfo, variantId?: string, qty = quantity) => {
+  const orderMessage = (info: BuyerInfo, variantId?: string, qty = quantity, selections?: VariantSelection[]) => {
+    const picked = selections && selections.length > 0 ? selections : null;
     const variant = variants.find((item) => item.id === variantId) ?? selectedVariant;
     const price = variant ? variant.price : product.price;
     const priceText = price === null ? "Tanya admin" : rupiah(price);
-    const total = price === null ? "Tanya admin" : rupiah(price * qty);
+    const grandTotal = picked
+      ? picked.some((sel) => sel.variant.price === null)
+        ? "Tanya admin"
+        : rupiah(picked.reduce((sum, sel) => sum + (sel.variant.price ?? 0) * sel.quantity, 0))
+      : price === null ? "Tanya admin" : rupiah(price * qty);
     return [
       "⚡━━━ ORDER BARU ━━━⚡",
       `★ Produk: ${product.name}`,
-      ...(variant ? [`★ Varian: ${variant.name}`] : []),
-      `★ Jumlah: ${qty}`,
-      `★ Harga satuan: ${priceText}`,
-      `★ Total: ${total}`,
+      ...(picked
+        ? picked.map((sel) => `★ Varian: ${sel.variant.name} x${sel.quantity} — ${sel.variant.price === null ? "Tanya admin" : rupiah(sel.variant.price * sel.quantity)}`)
+        : [...(variant ? [`★ Varian: ${variant.name}`] : []), `★ Jumlah: ${qty}`, `★ Harga satuan: ${priceText}`]),
+      `★ Total: ${grandTotal}`,
       `◆ Nama: ${info.name.trim()}`,
       `◆ Email: ${info.email.trim()}`,
       `◆ Pesan tambahan: ${info.note.trim() || "-"}`,
@@ -178,12 +184,15 @@ function ProductCard({
       "⚔ GAS PROSES ⚔",
     ].join("\n");
   };
-  const newBuyerMessage = (info: BuyerInfo, variantId?: string, qty = quantity) => {
+  const newBuyerMessage = (info: BuyerInfo, variantId?: string, qty = quantity, selections?: VariantSelection[]) => {
     const variant = variants.find((item) => item.id === variantId) ?? selectedVariant;
+    const pickedText = selections && selections.length > 0
+      ? selections.map((sel) => `${sel.variant.name} x${sel.quantity}`).join(", ")
+      : variant ? variant.name : "";
     return [
       "◆ PEMBELI BARU ◆",
       "Halo bang, aku baru pertama kali order apk premium, belum paham caranya.",
-      `Produk yang aku mau: ${product.name}${variant ? ` (${variant.name})` : ""}`,
+      `Produk yang aku mau: ${product.name}${pickedText ? ` (${pickedText})` : ""}`,
       `Jumlah: ${qty}`,
       `Nama: ${info.name.trim()}`,
       `Email: ${info.email.trim()}`,
@@ -271,6 +280,7 @@ export default function Storefront({
   const [buyerError, setBuyerError] = useState("");
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const [pendingVariantId, setPendingVariantId] = useState<string | undefined>(undefined);
+  const [pendingSelections, setPendingSelections] = useState<Record<string, number>>({});
   const [pendingQuantity, setPendingQuantity] = useState(1);
   const [jasaPkg, setJasaPkg] = useState<JasaPackage | null>(null);
   const [jasa, setJasa] = useState({ name: "", email: "", store: "", wa: "", hours: "", products: "", theme: "" });
@@ -289,6 +299,7 @@ export default function Storefront({
   const openPending = (order: PendingOrder) => {
     setBuyerError("");
     setPendingVariantId(order.variantId ?? order.variants?.[0]?.id);
+    setPendingSelections(order.variants && order.variants.length > 0 ? { [order.variantId ?? order.variants[0].id]: order.quantity ?? 1 } : {});
     setPendingQuantity(order.quantity ?? 1);
     setPending(order);
   };
@@ -298,7 +309,14 @@ export default function Storefront({
       setBuyerError("Isi nama dan email dulu ya, email wajib diisi.");
       return;
     }
-    const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote }, pendingVariantId, pendingQuantity);
+    const selections: VariantSelection[] = (pending.variants ?? [])
+      .map((variant) => ({ variant, quantity: pendingSelections[variant.id] ?? 0 }))
+      .filter((sel) => sel.quantity > 0);
+    if (pending.variants && pending.variants.length > 0 && selections.length === 0) {
+      setBuyerError("Pilih minimal satu varian dulu ya, tekan + di varian yang mau dibeli.");
+      return;
+    }
+    const message = pending.build({ name: buyerName, email: buyerEmail, note: buyerNote }, pendingVariantId, pendingQuantity, selections);
     window.open(`${waBase}?text=${encodeURIComponent(message)}`, "_blank");
     setPending(null);
   };
@@ -507,35 +525,49 @@ export default function Storefront({
             <p>Isi dulu ya, email wajib diisi. Habis itu langsung terkirim ke WhatsApp admin.</p>
             {pending.variants && pending.variants.length > 0 && (
               <div className="variant-picker" aria-label="Pilih varian">
-                <span className="picker-label">Pilih varian</span>
-                <div className="variant-options">
-                  {pending.variants.map((variant) => (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      className={`variant-chip ${pendingVariantId === variant.id ? "active" : ""}`}
-                      onClick={() => setPendingVariantId(variant.id)}
-                      aria-pressed={pendingVariantId === variant.id}
-                    >
-                      <span>{variant.name}</span>
-                      <small>{variant.price === null ? "Tanya admin" : rupiah(variant.price)}</small>
-                    </button>
-                  ))}
+                <span className="picker-label">Pilih varian (boleh lebih dari satu, atur jumlahnya)</span>
+                <div className="variant-rows">
+                  {pending.variants.map((variant) => {
+                    const qty = pendingSelections[variant.id] ?? 0;
+                    const setQty = (next: number) =>
+                      setPendingSelections((prev) => ({ ...prev, [variant.id]: Math.min(99, Math.max(0, next)) }));
+                    return (
+                      <div key={variant.id} className={`variant-row ${qty > 0 ? "active" : ""}`}>
+                        <div className="variant-row-info">
+                          <span>{variant.name}</span>
+                          <small>{variant.price === null ? "Tanya admin" : rupiah(variant.price)}</small>
+                        </div>
+                        <div className="quantity-stepper">
+                          <button type="button" onClick={() => setQty(qty - 1)} aria-label={`Kurangi ${variant.name}`}>−</button>
+                          <input
+                            aria-label={`Jumlah ${variant.name}`}
+                            inputMode="numeric"
+                            value={qty}
+                            onChange={(event) => setQty(Number(event.target.value.replace(/\D/g, "")) || 0)}
+                          />
+                          <button type="button" onClick={() => setQty(qty + 1)} aria-label={`Tambah ${variant.name}`}>+</button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
                 {(() => {
-                  const variant = pending.variants.find((item) => item.id === pendingVariantId);
-                  const qty = pendingQuantity;
-                  if (!variant) return null;
+                  const picked = pending.variants
+                    .map((variant) => ({ variant, quantity: pendingSelections[variant.id] ?? 0 }))
+                    .filter((sel) => sel.quantity > 0);
+                  const total = picked.some((sel) => sel.variant.price === null)
+                    ? "Tanya admin"
+                    : rupiah(picked.reduce((sum, sel) => sum + (sel.variant.price ?? 0) * sel.quantity, 0));
                   return (
                     <div className="price-summary">
-                      <span>{variant.price === null ? "Tanya admin" : rupiah(variant.price)} / pcs</span>
-                      <strong>Total {variant.price === null ? "Tanya admin" : rupiah(variant.price * qty)}</strong>
+                      <span>{picked.length} varian dipilih</span>
+                      <strong>Total {total}</strong>
                     </div>
                   );
                 })()}
               </div>
             )}
-            {pending.quantity !== undefined && (
+            {pending.quantity !== undefined && !(pending.variants && pending.variants.length > 0) && (
               <div className="quantity-row">
                 <span className="picker-label">Jumlah</span>
                 <div className="quantity-stepper">

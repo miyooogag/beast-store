@@ -55,6 +55,35 @@ async function seedNeflix(supabase: NonNullable<ReturnType<typeof getSupabaseAdm
   return { ...inserted, variants: (variantRows ?? []) as ProductVariant[] } as Product;
 }
 
+const APPLE_ID = "99999999-9999-4999-8999-999999999999";
+const APPLE_DESCRIPTION = [
+  "Famplan gabung family sharing, indplan akun sendiri, famhead jadi kepala family bisa undang orang.",
+  "PU tambah Rp3.000.",
+].join("\n");
+const APPLE_VARIANTS: [string, number][] = [
+  ["Famplan 1 bulan", 6000],
+  ["Famplan 2 bulan (renew)", 11000],
+  ["Indplan 1 bulan", 7000],
+  ["Famhead 1 bulan", 9000],
+];
+
+async function seedApple(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, sortOrder: number) {
+  const { data: inserted } = await supabase
+    .from("beast_products")
+    .upsert(
+      { id: APPLE_ID, name: "Apple Music", price: 6000, description: APPLE_DESCRIPTION, sort_order: sortOrder, active: true },
+      { onConflict: "id", ignoreDuplicates: true },
+    )
+    .select("*")
+    .maybeSingle();
+  if (!inserted) return null;
+  const { data: variantRows } = await supabase
+    .from("beast_product_variants")
+    .insert(APPLE_VARIANTS.map(([name, price], i) => ({ product_id: APPLE_ID, name, price, sort_order: i + 1, active: true })))
+    .select("*");
+  return { ...inserted, variants: (variantRows ?? []) as ProductVariant[] } as Product;
+}
+
 export async function getStoreData(includeInactive = false): Promise<StoreData> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -109,6 +138,11 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
 
   if (!products.some((product) => product.id === NEFLIX_ID)) {
     const seeded = await seedNeflix(supabase, products.length + 1);
+    if (seeded) products.push(seeded);
+  }
+
+  if (!products.some((product) => product.id === APPLE_ID)) {
+    const seeded = await seedApple(supabase, products.length + 1);
     if (seeded) products.push(seeded);
   }
 

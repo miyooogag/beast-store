@@ -625,3 +625,17 @@ img { max-width: 100%; }
 .modal-card .product-order { min-height: 38px; }
 .modal-card .example-button { padding: 8px 10px; font-size: 12.5px; }
 .modal-card .quantity-row { margin-top: 2px; }
+
+.variant-rows { display: grid; gap: 6px; }
+.variant-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #33333a; border: 2px solid #55555f; border-radius: 11px; padding: 7px 9px;
+}
+.variant-row.active { background: #fff; color: #050505; border-color: #fff; }
+.variant-row-info { display: grid; gap: 1px; min-width: 0; }
+.variant-row-info span { font-size: 12px; font-weight: 900; line-height: 1.25; }
+.variant-row-info small { font-size: 11px; color: #c9c9d1; font-weight: 750; }
+.variant-row.active .variant-row-info small { color: #333; }
+.variant-row .quantity-stepper { grid-template-columns: 30px 38px 30px; flex: none; }
+.variant-row .quantity-stepper button { min-height: 32px; }
+.variant-row .quantity-stepper input { width: 38px; text-align: center; padding: 6px 2px; font-size: 14px; }

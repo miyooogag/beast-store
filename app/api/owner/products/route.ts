@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const payload = {
     name,
     price,
-    description: String(body.description ?? "").trim().slice(0, 500),
+    description: String(body.description ?? "").trim().slice(0, 2000),
     image_url: body.image_url || null,
     sort_order: Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 99,
     active: body.active !== false,

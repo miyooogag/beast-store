@@ -13,6 +13,48 @@ function normalizeTime(value: unknown, fallback: string) {
   return value.slice(0, 5);
 }
 
+
+const NEFLIX_ID = "88888888-8888-4888-8888-888888888888";
+const NEFLIX_DESCRIPTION = [
+  "PROMO STOCK TERBATAS",
+  "➪ login via link langsung tap",
+  "➪ ga terima refund jika device tidak support, silahkan ganti device",
+  "➪ andro only, ios hoki hoki an",
+  "➪ bisa semua perangkat hp, tablet, laptop, tv",
+  "➪ 1 bulan = 20-30 hari",
+  "Ios bisa beli netflix strong",
+  "Apk premium capcut Disney dll tanyakan admin",
+].join("\n");
+const NEFLIX_VARIANTS: [string, number][] = [
+  ["Sharing 1 user 1 profil — 1 day", 2000],
+  ["Sharing 1 user 1 profil — 3 day", 4300],
+  ["Sharing 1 user 1 profil — 7 day", 7500],
+  ["Sharing 1 user 1 profil — 1 month", 11000],
+  ["Sharing 2 user 1 profil — 1 day", 2000],
+  ["Sharing 2 user 1 profil — 3 day", 4000],
+  ["Sharing 2 user 1 profil — 7 day", 7000],
+  ["Sharing 2 user 1 profil — 1 month", 10500],
+  ["Semipriv — 7 day", 8800],
+  ["Semipriv — 1 bulan", 17000],
+];
+
+async function seedNeflix(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, sortOrder: number) {
+  const { data: inserted } = await supabase
+    .from("beast_products")
+    .upsert(
+      { id: NEFLIX_ID, name: "Neflix", price: 2000, description: NEFLIX_DESCRIPTION, sort_order: sortOrder, active: true },
+      { onConflict: "id", ignoreDuplicates: true },
+    )
+    .select("*")
+    .maybeSingle();
+  if (!inserted) return null;
+  const { data: variantRows } = await supabase
+    .from("beast_product_variants")
+    .insert(NEFLIX_VARIANTS.map(([name, price], i) => ({ product_id: NEFLIX_ID, name, price, sort_order: i + 1, active: true })))
+    .select("*");
+  return { ...inserted, variants: (variantRows ?? []) as ProductVariant[] } as Product;
+}
+
 export async function getStoreData(includeInactive = false): Promise<StoreData> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -64,6 +106,11 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
     ...product,
     variants: variants.filter((variant) => variant.product_id === product.id),
   }));
+
+  if (!products.some((product) => product.id === NEFLIX_ID)) {
+    const seeded = await seedNeflix(supabase, products.length + 1);
+    if (seeded) products.push(seeded);
+  }
 
   return { profile, products, configured: true };
 }

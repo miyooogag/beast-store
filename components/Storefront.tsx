@@ -151,6 +151,7 @@ function ProductCard({
   const variants = product.variants ?? [];
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
+  const [descOpen, setDescOpen] = useState(false);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants[0];
   const variantPrices = variants.map((variant) => variant.price).filter((price): price is number => price !== null);
   const unitPrice = variants.length > 0
@@ -203,7 +204,12 @@ function ProductCard({
       </div>
       <div className="product-body">
         <h3 className="product-name">{product.name}</h3>
-        <p className="product-desc">{product.description}</p>
+        <p className={descOpen ? "product-desc open" : "product-desc"}>{product.description}</p>
+        {product.description.length > 90 && (
+          <button type="button" className="desc-toggle" onClick={() => setDescOpen(!descOpen)}>
+            {descOpen ? "Tutup deskripsi" : "Lihat deskripsi lengkap"}
+          </button>
+        )}
 
 
 

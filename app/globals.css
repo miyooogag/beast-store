@@ -237,6 +237,11 @@ img { max-width: 100%; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   white-space: pre-line;
 }
+.product-desc.open { -webkit-line-clamp: unset; }
+.desc-toggle {
+  justify-self: start; padding: 0; border: 0; background: none; cursor: pointer;
+  color: #fff; font-size: 11.5px; font-weight: 800; text-decoration: underline;
+}
 .product-price { margin: 2px 0 4px; font-size: 15px; font-weight: 950; }
 .product-order {
   width: 100%;

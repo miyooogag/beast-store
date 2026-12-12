@@ -226,6 +226,7 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
   }
   await supabase.from("beast_products").update({ active: true }).eq("name", "Jasa Menu QR Warung");
   await supabase.from("beast_products").update({ active: false }).eq("name", "Jasa Web Ucapan");
+  await supabase.from("beast_products").update({ active: false }).eq("name", "Jasa Undangan Digital");
   {
     const { data: mq } = await supabase.from("beast_products").select("id").eq("name", "Jasa Menu QR Warung").maybeSingle();
     if (mq) {

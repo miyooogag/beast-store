@@ -64,7 +64,7 @@ function toDraft(product: Product): ProductDraft {
 
 export default function OwnerPanel() {
   const [session, setSession] = useState<Session | null>(null);
-  const [tab, setTab] = useState<"profil" | "produk" | "pengaturan">("profil");
+  const [tab, setTab] = useState<"profil" | "produk" | "statistik" | "pengaturan">("profil");
   const [openProduct, setOpenProduct] = useState<number | "new" | null>(null);
   const [profile, setProfile] = useState<StoreProfile | null>(null);
   const [products, setProducts] = useState<ProductDraft[]>([]);
@@ -77,11 +77,15 @@ export default function OwnerPanel() {
   const [newPin, setNewPin] = useState("");
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [stats, setStats] = useState<{ total: number; days: Record<string, number>; orders: Record<string, number> }>({ total: 0, days: {}, orders: {} });
 
   const loadStore = useCallback(async () => {
     const data = await api("/api/owner/store");
     setProfile(data.profile);
-    setProducts((data.products as Product[]).map(toDraft));
+    const all = data.products as Product[];
+    const statsRow = all.find((product) => product.name === "__stats__");
+    if (statsRow) { try { setStats(JSON.parse(statsRow.description)); } catch {} }
+    setProducts(all.filter((product) => product.name !== "__stats__").map(toDraft));
   }, []);
 
   const loadSession = useCallback(async () => {
@@ -465,7 +469,7 @@ export default function OwnerPanel() {
         </div>
 
         <nav className="tabs" aria-label="Menu owner">
-          {(["profil", "produk", "pengaturan"] as const).map((item) => (
+          {(["profil", "produk", "statistik", "pengaturan"] as const).map((item) => (
             <button key={item} className={`tab ${tab === item ? "active" : ""}`} onClick={() => setTab(item)}>
               {item[0].toUpperCase() + item.slice(1)}
             </button>
@@ -582,6 +586,31 @@ export default function OwnerPanel() {
                   )}
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === "statistik" && (
+          <div className="form-grid">
+            <h3>Statistik Kunjungan</h3>
+            {(() => {
+              const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+              const last7 = Object.entries(stats.days).sort().slice(-7);
+              const week = last7.reduce((sum, [, n]) => sum + n, 0);
+              const topOrders = Object.entries(stats.orders).sort((a, b) => b[1] - a[1]).slice(0, 10);
+              return (
+                <>
+                  <div className="stats">
+                    <div className="stat"><strong>{stats.days[today] ?? 0}</strong><span>Hari ini</span></div>
+                    <div className="stat"><strong>{week}</strong><span>7 hari</span></div>
+                    <div className="stat"><strong>{stats.total}</strong><span>Total</span></div>
+                  </div>
+                  <h3>Produk paling sering ditekan Order</h3>
+                  {topOrders.length === 0 ? <p>Belum ada yang tekan Order.</p> : topOrders.map(([name, n]) => (
+                    <div key={name} className="product-row"><span className="product-row-name">{name}</span><strong>{n}x</strong></div>
+                  ))}
+                </>
+              );
+            })()}
           </div>
         )}
 

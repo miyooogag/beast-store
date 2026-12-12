@@ -299,6 +299,10 @@ export default function Storefront({
   const [jasaError, setJasaError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   useEffect(() => {
+    if (!sessionStorage.getItem("beast-visit")) {
+      sessionStorage.setItem("beast-visit", "1");
+      fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+    }
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
@@ -310,6 +314,9 @@ export default function Storefront({
 
   const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
   const openPending = (order: PendingOrder) => {
+    if (order.title.startsWith("Order ")) {
+      fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "order", product: order.title.slice(6) }) }).catch(() => {});
+    }
     setBuyerError("");
     setPendingVariantId(order.variantId ?? order.variants?.[0]?.id);
     setPendingSelections(order.variants && order.variants.length > 0 ? { [order.variantId ?? order.variants[0].id]: order.quantity ?? 1 } : {});

@@ -1,69 +1,71 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Wedding of Aldi & Sinta</title>
+<title>Wedding Day — Aldi & Sinta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;700;900&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Great+Vibes&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#fff7ed;background:#2b060f;font-size:14px;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(/demo/img/ref3.jpg) center/cover;filter:blur(16px) brightness(.5);transform:scale(1.15)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(43,6,15,.72),rgba(87,16,31,.88))}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#fffaf0;background:#171008;font-size:14px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(/demo/img/ref1.jpg) center top/cover;filter:brightness(.62) saturate(1.05)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(23,16,8,.35),rgba(23,16,8,.82))}
 .wrap{max-width:520px;margin:auto;padding:14px 14px 40px}
-.arch{background:linear-gradient(180deg,#5c1222,#3d0a14);border:1px solid #fda4af55;border-radius:220px 220px 26px 26px;padding:44px 22px 28px;text-align:center;margin:16px 0;box-shadow:0 18px 50px #0008;position:relative}
-.arch::before{content:"";position:absolute;inset:10px;border:1px solid #ffffff33;border-radius:210px 210px 20px 20px;pointer-events:none}
-.small{letter-spacing:4px;font-size:11px;text-transform:uppercase;color:#fecdd3}
-.script{font-family:"Great Vibes",cursive;font-size:56px;line-height:1.05;margin:8px 0;text-shadow:0 3px 18px #000}
-h2{font-family:"Playfair Display",serif;font-size:26px;margin:6px 0}
-p{color:#ffe4e6;line-height:1.7}
-.photo{width:100%;border-radius:190px 190px 18px 18px;border:2px solid #ffffff66;display:block;object-fit:cover;aspect-ratio:3/4}
-.btn{display:inline-block;background:#fff7ed;color:#57101f;font-weight:800;text-decoration:none;border:0;border-radius:999px;padding:12px 22px;margin:6px 4px;cursor:pointer;transition:transform .15s;font-size:14px}
-.btn:active{transform:scale(.95)}.btn.dark{background:#7f1d2d;color:#fff7ed;border:1px solid #fda4af66}
-.count{display:flex;gap:8px;justify-content:center;margin:16px 0}
-.count div{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:10px 0;width:64px}
-.count b{font-size:22px;display:block}.count span{font-size:10px;letter-spacing:2px;color:#fecdd3}
+.top{text-align:center;letter-spacing:3px;font-size:11px;text-transform:uppercase;padding-top:8px}
+.big{font-family:"Archivo Black",sans-serif;font-size:58px;line-height:.95;text-align:center;margin:6px 0;color:#fff;text-shadow:3px 3px 0 #00000055,-1px -1px 0 #ffffff88;transform:rotate(-2deg)}
+.card{background:rgba(255,250,240,.94);color:#3f2d18;border-radius:24px;padding:22px;margin:16px 0;text-align:center;box-shadow:0 18px 50px #0009}
+.script{font-family:"Great Vibes",cursive;font-size:52px;line-height:1.05;color:#7c4a12}
+.small{letter-spacing:4px;font-size:11px;text-transform:uppercase;color:#a16207}
+p{line-height:1.7;color:#57534e}
+.photo{width:100%;border-radius:18px;display:block;object-fit:cover;aspect-ratio:3/4;filter:grayscale(.55) contrast(1.05)}
+.btn{display:inline-block;background:#171008;color:#fffaf0;font-weight:800;text-decoration:none;border:0;border-radius:999px;padding:12px 22px;margin:6px 4px;cursor:pointer;transition:transform .15s;font-size:14px}
+.btn:active{transform:scale(.95)}
+.count{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.count div{background:#171008;color:#fff;border-radius:14px;padding:10px 0;width:62px}
+.count b{font-size:21px;display:block}.count span{font-size:9px;letter-spacing:2px;color:#fde68a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:120px 120px 14px 14px;border:2px solid #ffffff55}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:14px;border:1px solid #fda4af55;background:#fff7ed;color:#57101f;font-family:inherit}
+.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;filter:grayscale(.4)}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:14px;border:1px solid #e7d8bd;background:#fff;color:#3f2d18;font-family:inherit}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.reveal.shown{opacity:1;transform:none}
-.pkg{display:flex;justify-content:space-between;gap:10px;text-align:left;border-top:1px solid #ffffff26;padding:12px 0}
-.pkg small{color:#fecdd3;display:block}
-#cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(43,6,15,.5),rgba(43,6,15,.9)),url(/demo/img/ref2.jpg) center/cover}
-#cover .arch{width:min(92vw,440px);margin:0}
-@media(min-width:900px){.wrap{max-width:640px}.script{font-size:72px}}
+.pkg{display:flex;justify-content:space-between;gap:10px;text-align:left;border-top:1px solid #e7d8bd;padding:12px 0}
+.pkg small{color:#a8a29e;display:block}
+#cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(23,16,8,.25),rgba(23,16,8,.88)),url(/demo/img/ref1.jpg) center top/cover}
+#cover .inner{width:min(94vw,460px);text-align:center}
+@media(min-width:900px){.wrap{max-width:620px}.big{font-size:84px}}
 </style></head><body>
-<div id="cover"><div class="arch">
-<div class="small">The Wedding Of</div><div class="script">Aldi &amp; Sinta</div>
-<p>Minggu, 20 Juni 2027<br>Batam</p><p class="small">Kepada Yth.</p>
-<p id="guest" style="font-weight:800;font-size:18px">Tamu Undangan</p>
-<button class="btn" onclick="document.getElementById('cover').style.display='none'">Buka Undangan</button>
+<div id="cover"><div class="inner">
+<div class="top">Our Wedding Day</div><div class="big">WEDDING<br>DAY</div>
+<div class="script" style="color:#fff">Aldi &amp; Sinta</div>
+<p style="color:#fff">Minggu, 20 Juni 2027 • Batam</p>
+<p class="small" style="color:#fde68a">Kepada Yth.</p>
+<p id="guest" style="color:#fff;font-weight:800;font-size:18px">Tamu Undangan</p>
+<button class="btn" style="background:#fffaf0;color:#171008" onclick="document.getElementById('cover').style.display='none'">Buka Undangan</button>
 </div></div>
 <div class="wrap">
-<section class="arch reveal"><div class="small">The Wedding Of</div><div class="script">Aldi &amp; Sinta</div>
+<div class="top">Our Wedding Day</div><div class="big">WEDDING DAY</div>
+<section class="card reveal"><div class="small">The Wedding Of</div><div class="script">Aldi &amp; Sinta</div>
 <img class="photo" src="/demo/img/wedding1.jpg">
 <p>Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
 <div class="count" id="count"></div></section>
-<section class="arch reveal"><div class="small">Mempelai</div><div class="script">Aldi</div>
+<section class="card reveal"><div class="small">Mempelai</div><div class="script">Aldi</div>
 <img class="photo" src="/demo/img/wedding2.jpg">
 <p><b>Aldi Pratama, S.T.</b><br>Putra dari Bapak H. Pratama &amp; Ibu Hj. Ratna</p>
 <div class="script">&amp;</div><div class="script">Sinta</div>
 <img class="photo" src="/demo/img/wedding5.jpg">
 <p><b>Sinta Dewi, S.Pd.</b><br>Putri dari Bapak H. Dewa &amp; Ibu Hj. Sari</p></section>
-<section class="arch reveal"><div class="small">Save The Date</div>
+<section class="card reveal"><div class="small">Save The Date</div>
 <h2>Akad Nikah</h2><p>Minggu, 20 Juni 2027<br>09.00 WIB<br>Gedung Serbaguna Batam Center</p>
 <h2>Resepsi</h2><p>Minggu, 20 Juni 2027<br>11.00 — 14.00 WIB<br>Gedung Serbaguna Batam Center</p>
-<a class="btn" target="_blank" href="https://maps.google.com/?q=Batam+Center">Lihat Lokasi</a>
-<p class="small">Dress Code: Maroon &amp; Cream</p></section>
-<section class="arch reveal"><div class="small">Galeri</div><div class="script">Kenangan Kami</div>
+<a class="btn" target="_blank" href="https://maps.google.com/?q=Batam+Center">Lihat Lokasi</a></section>
+<section class="card reveal"><div class="small">Galeri</div><div class="script">Just Married</div>
 <div class="grid"><img src="/demo/img/wedding1.jpg"><img src="/demo/img/wedding2.jpg"><img src="/demo/img/wedding3.jpg"><img src="/demo/img/wedding5.jpg"><img src="/demo/img/wedding6.jpg"><img src="/demo/img/ref2.jpg"></div></section>
-<section class="arch reveal"><div class="small">Amplop Digital</div><div class="script">Tanda Kasih</div>
+<section class="card reveal"><div class="small">Amplop Digital</div><div class="script">Tanda Kasih</div>
 <p><b>BCA 1234567890</b><br>a.n. Aldi Pratama</p>
-<button class="btn dark" onclick="navigator.clipboard&&navigator.clipboard.writeText('1234567890');this.textContent='Tersalin'">Salin Nomor</button>
+<button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('1234567890');this.textContent='Tersalin'">Salin Nomor</button>
 <p><b>DANA 0812-3456-7890</b><br>a.n. Sinta Dewi</p>
-<button class="btn dark" onclick="navigator.clipboard&&navigator.clipboard.writeText('081234567890');this.textContent='Tersalin'">Salin Nomor</button></section>
-<section class="arch reveal"><div class="small">RSVP</div><div class="script">Konfirmasi Kehadiran</div>
+<button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('081234567890');this.textContent='Tersalin'">Salin Nomor</button></section>
+<section class="card reveal"><div class="small">RSVP</div><div class="script">Konfirmasi Kehadiran</div>
 <input id="nama" placeholder="Nama kamu"><select id="hadir"><option>Hadir</option><option>Belum bisa hadir</option></select>
 <textarea id="ucapan" placeholder="Ucapan untuk kedua mempelai"></textarea>
 <button class="btn" onclick="kirim()">Kirim via WhatsApp</button></section>
-<section class="arch reveal"><div class="small">Punya acara juga?</div><h2>Undangan Digital Seperti Ini</h2>
+<section class="card reveal"><div class="small">Punya acara juga?</div><h2>Undangan Digital Seperti Ini</h2>
 <div class="pkg"><div>Basic<small>Sampul nama tamu, hitung mundur, lokasi</small></div><b>Rp15.000</b></div>
 <div class="pkg"><div>Standard<small>Galeri, amplop digital, RSVP WhatsApp</small></div><b>Rp35.000</b></div>
 <div class="pkg"><div>Premium<small>Semua fitur, tema custom, musik</small></div><b>Rp75.000</b></div>

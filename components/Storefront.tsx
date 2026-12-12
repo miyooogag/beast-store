@@ -127,6 +127,17 @@ const JASA_PACKAGES: JasaPackage[] = [
   },
 ];
 
+const CATEGORIES = ["APK Streaming", "APK Editing", "APK Musik", "APK Belajar", "Jasa", "Lainnya"];
+function categoryOf(name: string) {
+  const n = name.toLowerCase();
+  if (/jasa/.test(n)) return "Jasa";
+  if (/neflix|netflix|disney|prime|bstation|hbo|iqiyi|loklok|viu|vidio|wetv|youku|youtube/.test(n)) return "APK Streaming";
+  if (/capcut|alight|canva|meitu|wink|picsart|lightroom/.test(n)) return "APK Editing";
+  if (/apple music|spotify|joox/.test(n)) return "APK Musik";
+  if (/duolingo/.test(n)) return "APK Belajar";
+  return "Lainnya";
+}
+
 function ProductCard({
   product,
   waBase,
@@ -410,11 +421,20 @@ export default function Storefront({
         </div>
       </div>
 
-      <section className="catalog" aria-label="Katalog produk">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} onJasa={(pkg) => { setJasaError(""); setJasaPkg(pkg); }} />
-        ))}
-      </section>
+      {CATEGORIES.map((category) => {
+        const items = products.filter((product) => categoryOf(product.name) === category);
+        if (items.length === 0) return null;
+        return (
+          <section key={category} aria-label={category}>
+            <h3 className="category-head">{category}</h3>
+            <div className="catalog">
+              {items.map((product) => (
+                <ProductCard key={product.id} product={product} waBase={waBase} onOrder={openPending} onJasa={(pkg) => { setJasaError(""); setJasaPkg(pkg); }} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
 
       <section className="glossary" aria-label="Penjelasan kata-kata bagi yang belum paham">
         <h2>PENJELASAN KATA-KATA BAGI YANG BELUM PAHAM‼️📋</h2>

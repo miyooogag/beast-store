@@ -568,6 +568,11 @@ export default function Storefront({
           <div className="modal-card">
             <h2>{pending.title}</h2>
             <p>Isi dulu ya, email wajib diisi. Habis itu langsung terkirim ke WhatsApp admin.</p>
+            {pending.title.includes("Menu QR") && (
+              <a className="example-button" href="https://muse.ai/s/demo-menu-qr-warung-sxn6xnxdxnbxfxf50/b8NYrc8BJh-e24sPYMAC-sa3scQiurMVRIFZzci_Fvk" target="_blank" rel="noreferrer" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
+                Lihat Demo Menu QR
+              </a>
+            )}
             {pending.variants && pending.variants.length > 0 && (
               <div className="variant-picker" aria-label="Pilih varian">
                 <span className="picker-label">Pilih varian (boleh lebih dari satu, atur jumlahnya)</span>

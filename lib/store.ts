@@ -146,6 +146,14 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
     if (seeded) products.push(seeded);
   }
   const apple = products.find((product) => product.id === APPLE_ID);
+  if (apple) {
+    const puVariants = apple.variants.filter((variant) => /^pu\b/i.test(variant.name));
+    if (puVariants.length > 1) {
+      const extraIds = puVariants.slice(1).map((variant) => variant.id);
+      await supabase.from("beast_product_variants").delete().in("id", extraIds);
+      apple.variants = apple.variants.filter((variant) => !extraIds.includes(variant.id));
+    }
+  }
   if (apple && !apple.variants.some((variant) => /^pu\b/i.test(variant.name))) {
     const { data: puRow } = await supabase
       .from("beast_product_variants")

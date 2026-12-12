@@ -729,5 +729,17 @@ els.forEach(function(el){el.classList.add("reveal")});
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("shown")})},{threshold:.08});
 els.forEach(function(el){io.observe(el)});})();
 </script>
+
+<style>
+body{background:#3d0a14!important;color:#fff7ed!important}
+body::before{background:url(/demo/img/ref3.jpg) center/cover!important;filter:blur(18px) brightness(.55)!important;opacity:.9!important}
+body::after{background:linear-gradient(180deg,#3d0a14b8,#57101fd9)!important}
+section,header,footer,.card,main>div{border-radius:180px 180px 24px 24px!important}
+h1,h2{color:#fff7ed!important;text-shadow:0 2px 14px #00000088}
+p,span,small,li{color:#ffe4e6}
+button,a{background:#7f1d2d!important;color:#fff7ed!important;border:1px solid #fda4af66!important;border-radius:999px!important}
+img{border-radius:160px 160px 18px 18px!important;border:2px solid #ffffff55}
+input,textarea,select{background:#fff7ed!important;color:#57101f!important;border-radius:14px!important}
+</style>
 </body>
 </html>

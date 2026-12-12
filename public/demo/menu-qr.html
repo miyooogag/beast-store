@@ -89,4 +89,25 @@ window.open("https://wa.me/?text="+encodeURIComponent(lines.join("\n")),"_blank"
 const h=new Date().getHours();if(h<8||h>=22){const s=document.getElementById("status");s.textContent="● Tutup — buka 08.00";s.style.color="#ff9c9c"}
 render();
 </script>
+
+<style>
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(/demo/img/food/0.jpg) center/cover;filter:blur(28px) brightness(1.08);transform:scale(1.15);opacity:.55}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#fff7edcc,#ffedd5e6)}
+button,.order,.cats button{transition:transform .15s ease,box-shadow .15s ease,background .2s ease}
+button:hover,.order:hover{transform:translateY(-2px);box-shadow:0 6px 18px #9a341233}
+button:active,.order:active{transform:scale(.95)}
+.add{animation:pulseBtn 2.4s ease-in-out infinite}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 #ea580c55}50%{box-shadow:0 0 0 7px #ea580c00}}
+.cartbar{animation:bounceIn .45s ease}
+@keyframes bounceIn{0%{transform:translateY(70px);opacity:0}60%{transform:translateY(-6px)}100%{transform:none;opacity:1}}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px #9a341226}
+.card img{transition:transform .35s ease}
+.card:hover img{transform:scale(1.06)}
+header{position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:url(/demo/img/food/14.jpg) center/cover;filter:blur(3px) brightness(.72);transform:scale(1.08)}
+header>*{position:relative;z-index:1}
+@media(min-width:900px){.wrap{max-width:1080px}.grid{grid-template-columns:repeat(4,1fr);gap:14px}h1{font-size:32px}.cartbar{max-width:520px}}
+@media(min-width:600px) and (max-width:899px){.wrap{max-width:760px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
 </body></html>

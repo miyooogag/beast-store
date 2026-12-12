@@ -84,6 +84,27 @@ async function seedApple(supabase: NonNullable<ReturnType<typeof getSupabaseAdmi
   return { ...inserted, variants: (variantRows ?? []) as ProductVariant[] } as Product;
 }
 
+const DUOLINGO_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+async function seedDuolingo(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, sortOrder: number) {
+  const { data: inserted } = await supabase
+    .from("beast_products")
+    .upsert(
+      { id: DUOLINGO_ID, name: "Duolingo Super", price: 6000, description: "Sharing gabung family orang lain. Head jadi kepala family, bisa undang orang lain jadi Super juga.", sort_order: sortOrder, active: true },
+      { onConflict: "id", ignoreDuplicates: true },
+    )
+    .select("*")
+    .maybeSingle();
+  if (!inserted) return null;
+  const { data: variantRows } = await supabase
+    .from("beast_product_variants")
+    .insert([
+      { product_id: DUOLINGO_ID, name: "Sharing 1 bulan", price: 6000, sort_order: 1, active: true },
+      { product_id: DUOLINGO_ID, name: "Head 1 bulan", price: 10000, sort_order: 2, active: true },
+    ])
+    .select("*");
+  return { ...inserted, variants: (variantRows ?? []) as ProductVariant[] } as Product;
+}
+
 export async function getStoreData(includeInactive = false): Promise<StoreData> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -161,6 +182,10 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
       .select("*")
       .maybeSingle();
     if (puRow) apple.variants.push(puRow as ProductVariant);
+  }
+  if (!products.some((product) => product.id === DUOLINGO_ID)) {
+    const seeded = await seedDuolingo(supabase, products.length + 1);
+    if (seeded) products.push(seeded);
   }
   for (const product of products) {
     product.variants.sort((a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER));

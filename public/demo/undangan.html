@@ -713,30 +713,21 @@
 })();
 </script>
 
+
 <style>
-.petal{position:fixed;top:-40px;z-index:9998;pointer-events:none;font-size:18px;animation:fall linear infinite;opacity:.85}
-@keyframes fall{0%{transform:translateY(-40px) translateX(0) rotate(0)}100%{transform:translateY(110vh) translateX(60px) rotate(340deg)}}
-.sparkle{position:fixed;z-index:9997;pointer-events:none;color:#d4af37;animation:twinkle 1.8s ease-in-out infinite}
-@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(/demo/img/wedding1.jpg) center/cover;filter:blur(22px) brightness(1.05);transform:scale(1.15);opacity:.6}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#fffaf5d9,#fdf2e9e6)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
 .reveal.shown{opacity:1;transform:none}
-img{animation:slowzoom 14s ease-in-out infinite alternate}
-@keyframes slowzoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+button,a{transition:transform .15s ease,box-shadow .15s ease}
+button:hover,a:hover{transform:translateY(-2px)}
+button:active,a:active{transform:scale(.96)}
 </style>
 <script>
-(function(){
-  var petals=["🌸","🌺","💐","✿","❀"];
-  for(var i=0;i<22;i++){var p=document.createElement("div");p.className="petal";p.textContent=petals[i%petals.length];
-    p.style.left=(Math.random()*100)+"vw";p.style.animationDuration=(7+Math.random()*7)+"s";
-    p.style.animationDelay=(-Math.random()*10)+"s";p.style.fontSize=(13+Math.random()*14)+"px";document.body.appendChild(p);}
-  for(var j=0;j<16;j++){var sp=document.createElement("div");sp.className="sparkle";sp.textContent="✦";
-    sp.style.left=(Math.random()*100)+"vw";sp.style.top=(Math.random()*100)+"vh";
-    sp.style.animationDelay=(Math.random()*2)+"s";sp.style.fontSize=(10+Math.random()*10)+"px";document.body.appendChild(sp);}
-  var els=document.querySelectorAll("section,h1,h2,h3,p,img,button,a");
-  els.forEach(function(el){el.classList.add("reveal")});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("shown")})},{threshold:.08});
-  els.forEach(function(el){io.observe(el)});
-})();
+(function(){var els=document.querySelectorAll("section,h1,h2,h3,p,img,button,a");
+els.forEach(function(el){el.classList.add("reveal")});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("shown")})},{threshold:.08});
+els.forEach(function(el){io.observe(el)});})();
 </script>
 </body>
 </html>

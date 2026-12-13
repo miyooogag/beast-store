@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { TENANTS } from "./lib/tenant-registry";
 
 export function middleware(request: NextRequest) {
   const mode = process.env.APP_MODE;
@@ -10,10 +11,17 @@ export function middleware(request: NextRequest) {
       url.pathname = "/owner";
       return NextResponse.redirect(url);
     }
+    const isTenantPath = Object.keys(TENANTS).some(
+      (slug) =>
+        pathname === `/${slug}` ||
+        pathname === `/${slug}/owner` ||
+        pathname.startsWith(`/api/tenant/${slug}/`),
+    );
     if (
       pathname !== "/owner" &&
       !pathname.startsWith("/api/owner") &&
-      pathname !== "/api/store"
+      pathname !== "/api/store" &&
+      !isTenantPath
     ) {
       return new NextResponse("Not found", { status: 404 });
     }

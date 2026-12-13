@@ -180,6 +180,7 @@ function ProductCard({
     ? (variantPrices.length > 0 ? Math.min(...variantPrices) : null)
     : product.price;
   const unitPriceText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice);
+  const saleOldPrice = /duolingo/i.test(product.name) && unitPrice !== null && unitPrice < 6000 ? 6000 : null;
   const totalText = unitPrice === null ? "Tanya admin" : rupiah(unitPrice * quantity);
   const orderMessage = (info: BuyerInfo, variantId?: string, qty = quantity, selections?: VariantSelection[]) => {
     const picked = selections && selections.length > 0 ? selections : null;
@@ -244,7 +245,15 @@ function ProductCard({
 
 
         <p className="product-price">
-          {variants.length > 0 ? `Mulai ${unitPriceText}` : unitPriceText}
+          {saleOldPrice ? (
+            <>
+              <span className="sale-badge">DISKON</span>{" "}
+              <s className="sale-old">{rupiah(saleOldPrice)}</s>{" "}
+              {variants.length > 0 ? `Mulai ${unitPriceText}` : unitPriceText}
+            </>
+          ) : (
+            variants.length > 0 ? `Mulai ${unitPriceText}` : unitPriceText
+          )}
         </p>
         <button
           type="button"
@@ -599,7 +608,12 @@ export default function Storefront({
                       <div key={variant.id} className={`variant-row ${qty > 0 ? "active" : ""}`}>
                         <div className="variant-row-info">
                           <span>{variant.name}</span>
-                          <small>{variant.price === null ? "Tanya admin" : rupiah(variant.price)}</small>
+                          <small>
+                            {variant.price === null ? "Tanya admin" : rupiah(variant.price)}
+                            {/duolingo/i.test(pending.title) && /sharing/i.test(variant.name) && variant.price !== null && variant.price < 6000 ? (
+                              <> <s className="sale-old">{rupiah(6000)}</s> <span className="sale-badge">DISKON</span></>
+                            ) : null}
+                          </small>
                         </div>
                         <div className="quantity-stepper">
                           <button type="button" onClick={() => setQty(qty - 1)} aria-label={`Kurangi ${variant.name}`}>−</button>

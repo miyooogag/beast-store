@@ -674,3 +674,77 @@ img { max-width: 100%; }
 }
 .category-tab.active { background: #fff; color: #050505; border-color: #fff; }
 .category-tab:active { transform: scale(.96); }
+
+/* Reseller tenant: partner badge + white-blue theme (vinzz store) */
+.partner-badge {
+  display: inline-block;
+  margin: 10px auto 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #172554;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: .08em;
+}
+.tenant-white-blue {
+  --bg: #eff6ff;
+  --panel: #ffffff;
+  --panel-2: #f8fbff;
+  --line: #bfdbfe;
+  --text: #172554;
+  --muted: #475569;
+  --silver: #1e3a8a;
+  --silver-2: #64748b;
+  color: var(--text);
+}
+.shell.tenant-white-blue, .owner-shell.tenant-white-blue { color: var(--text); }
+.tenant-white-blue .profile-card, .tenant-white-blue .owner-card {
+  background: linear-gradient(180deg, #ffffff, #eff6ff);
+  box-shadow: 0 24px 70px rgba(37, 99, 235, .18);
+}
+.tenant-white-blue .banner {
+  background: linear-gradient(135deg, rgba(56,189,248,.55), transparent 42%),
+    repeating-linear-gradient(115deg, #dbeafe 0 14px, #eff6ff 14px 28px);
+}
+.tenant-white-blue .banner-mark { color: rgba(29,78,216,.85); text-shadow: none; }
+.tenant-white-blue .avatar {
+  border-color: #fff;
+  background: linear-gradient(145deg, #2563eb, #38bdf8);
+  color: #fff;
+  box-shadow: 0 16px 38px rgba(37,99,235,.35);
+}
+.tenant-white-blue .bio { color: #1e3a8a; }
+.tenant-white-blue .pill { background: #fff; color: #1e3a8a; }
+.tenant-white-blue .pill.closed { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+.tenant-white-blue .stat { background: #fff; }
+.tenant-white-blue .ticker { background: #eff6ff; }
+.tenant-white-blue .ticker-track { color: #1d4ed8; }
+.tenant-white-blue .product-card { background: #fff; box-shadow: 0 10px 26px rgba(37,99,235,.10); }
+.tenant-white-blue .product-image { background: radial-gradient(circle at 50% 35%, #dbeafe, #eff6ff 72%); color: #2563eb; }
+.tenant-white-blue .product-image img { background: #eff6ff; }
+.tenant-white-blue .desc-toggle { color: #2563eb; }
+.tenant-white-blue .product-price { color: #1d4ed8; }
+.tenant-white-blue .product-order { background: linear-gradient(135deg, #2563eb, #38bdf8); border-color: transparent; color: #fff; }
+.tenant-white-blue .example-button { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.tenant-white-blue .category-tab { background: #fff; color: #1e3a8a; }
+.tenant-white-blue .category-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+.tenant-white-blue .glossary { background: #fff; }
+.tenant-white-blue .modal-card { background: #fff; color: var(--text); }
+.tenant-white-blue input, .tenant-white-blue textarea, .tenant-white-blue select {
+  background: #fff; color: var(--text); border-color: var(--line);
+}
+.tenant-white-blue .primary-btn { background: linear-gradient(135deg, #2563eb, #38bdf8); color: #fff; }
+.tenant-white-blue .secondary-btn { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.tenant-white-blue .tab { background: #fff; color: #1e3a8a; }
+.tenant-white-blue .tab.active { background: #2563eb; color: #fff; }
+.tenant-white-blue .product-row, .tenant-white-blue .product-editor, .tenant-white-blue .variant-row { background: #fff; }
+.tenant-white-blue .variant-row-info small { color: #64748b; }
+.tenant-white-blue .footer-note { color: #475569; }
+.tenant-white-blue .modal-card p, .tenant-white-blue .modal-card label,
+.tenant-white-blue .modal-card .picker-label, .tenant-white-blue .glossary dt { color: var(--text); }
+.tenant-white-blue .modal-card .variant-chip { background: #eff6ff; color: var(--text); border-color: var(--line); }
+.tenant-white-blue .modal-card .variant-chip small { color: #64748b; }
+.tenant-white-blue .modal-card .variant-chip.active { background: #2563eb; color: #fff; }
+.tenant-white-blue .modal-card .variant-chip.active small { color: #dbeafe; }
+.tenant-white-blue .field label, .tenant-white-blue .small { color: var(--muted); }

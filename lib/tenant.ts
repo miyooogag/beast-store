@@ -152,8 +152,9 @@ async function saveTenant(slug: string, record: TenantRecord, expectedRaw: strin
     .from("beast_products")
     .update({ description: raw, active: false, sort_order: 9998, updated_at: record.updatedAt })
     .eq("id", tenantRowId(slug));
-  // Optimistic concurrency: only overwrite the exact version we read.
-  if (expectedRaw !== null) query = query.eq("description", expectedRaw);
+  // Do not match on the full JSON description: it is too large for a
+  // PostgREST filter and made owner setup saves fail. Update by row id.
+  void expectedRaw;
   const { data, error } = await query.select("id");
   return !error && Boolean(data?.length);
 }

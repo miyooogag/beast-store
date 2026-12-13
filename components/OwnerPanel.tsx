@@ -62,7 +62,15 @@ function toDraft(product: Product): ProductDraft {
   };
 }
 
-export default function OwnerPanel() {
+export default function OwnerPanel({
+  apiBase = "/api/owner",
+  storeLabel = "BEAST STORE",
+  themeClass,
+}: {
+  apiBase?: string;
+  storeLabel?: string;
+  themeClass?: string;
+} = {}) {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<"profil" | "produk" | "statistik" | "pengaturan">("profil");
   const [openProduct, setOpenProduct] = useState<number | "new" | null>(null);
@@ -80,16 +88,20 @@ export default function OwnerPanel() {
   const [stats, setStats] = useState<{ total: number; days: Record<string, number>; orders: Record<string, number> }>({ total: 0, days: {}, orders: {} });
 
   const loadStore = useCallback(async () => {
-    const data = await api("/api/owner/store");
+    const data = await api(`${apiBase}/store`);
     setProfile(data.profile);
     const all = data.products as Product[];
-    const statsRow = all.find((product) => product.name === "__stats__");
-    if (statsRow) { try { setStats(JSON.parse(statsRow.description)); } catch {} }
-    setProducts(all.filter((product) => product.name !== "__stats__").map(toDraft));
-  }, []);
+    if (data.stats) {
+      setStats(data.stats);
+    } else {
+      const statsRow = all.find((product) => product.name === "__stats__");
+      if (statsRow) { try { setStats(JSON.parse(statsRow.description)); } catch {} }
+    }
+    setProducts(all.filter((product) => !product.name.startsWith("__")).map(toDraft));
+  }, [apiBase]);
 
   const loadSession = useCallback(async () => {
-    const data = (await api("/api/owner/session")) as Session;
+    const data = (await api(`${apiBase}/session`)) as Session;
     setSession(data);
     if (data.authenticated) await loadStore();
   }, [loadStore]);
@@ -116,12 +128,12 @@ export default function OwnerPanel() {
     await run(async () => {
       if (!session?.pinSet) {
         if (pin !== confirmPin) throw new Error("PIN dan ulangi PIN belum sama.");
-        await api("/api/owner/setup", {
+        await api(`${apiBase}/setup`, {
           method: "POST",
           body: JSON.stringify({ setupCode, pin }),
         });
       } else {
-        await api("/api/owner/login", { method: "POST", body: JSON.stringify({ pin }) });
+        await api(`${apiBase}/login`, { method: "POST", body: JSON.stringify({ pin }) });
       }
       setPin("");
       setConfirmPin("");
@@ -135,7 +147,7 @@ export default function OwnerPanel() {
     form.set("file", file);
     form.set("kind", kind);
     if (productId) form.set("productId", productId);
-    const data = await api("/api/owner/upload", { method: "POST", body: form });
+    const data = await api(`${apiBase}/upload`, { method: "POST", body: form });
     return data.url as string;
   }
 
@@ -143,7 +155,7 @@ export default function OwnerPanel() {
     event.preventDefault();
     if (!profile) return;
     await run(async () => {
-      const data = await api("/api/owner/profile", {
+      const data = await api(`${apiBase}/profile`, {
         method: "POST",
         body: JSON.stringify(profile),
       });
@@ -153,7 +165,7 @@ export default function OwnerPanel() {
 
   async function saveProduct(draft: ProductDraft, file?: File | null) {
     await run(async () => {
-      const data = await api("/api/owner/products", {
+      const data = await api(`${apiBase}/products`, {
         method: "POST",
         body: JSON.stringify({
           ...draft,
@@ -177,7 +189,7 @@ export default function OwnerPanel() {
   async function deleteProduct(id?: string) {
     if (!id || !window.confirm("Hapus produk ini dari katalog?")) return;
     await run(async () => {
-      await api("/api/owner/products", { method: "DELETE", body: JSON.stringify({ id }) });
+      await api(`${apiBase}/products`, { method: "DELETE", body: JSON.stringify({ id }) });
       await loadStore();
     }, "Produk dihapus.");
   }
@@ -385,12 +397,12 @@ export default function OwnerPanel() {
   }
 
   if (!session) {
-    return <main className="owner-shell"><section className="owner-card"><p>Memuat panel owner…</p></section></main>;
+    return <main className={`owner-shell ${themeClass ?? ""}`}><section className="owner-card"><p>Memuat panel owner…</p></section></main>;
   }
 
   if (!session.configured) {
     return (
-      <main className="owner-shell">
+      <main className={`owner-shell ${themeClass ?? ""}`}>
         <section className="owner-card">
           <h1 className="owner-title">Panel Owner</h1>
           <p className="owner-subtitle">Database toko belum terhubung. Selesaikan pengaturan Supabase dan environment variable di Vercel dulu ya.</p>
@@ -401,9 +413,9 @@ export default function OwnerPanel() {
 
   if (!session.authenticated) {
     return (
-      <main className="owner-shell">
+      <main className={`owner-shell ${themeClass ?? ""}`}>
         <section className="owner-card">
-          <h1 className="owner-title">BEAST STORE</h1>
+          <h1 className="owner-title">{storeLabel}</h1>
           <p className="owner-subtitle">
             {session.pinSet
               ? "Masukkan PIN 4 angka buat masuk panel owner."
@@ -449,18 +461,18 @@ export default function OwnerPanel() {
   }
 
   return (
-    <main className="owner-shell">
+    <main className={`owner-shell ${themeClass ?? ""}`}>
       <section className="owner-card">
         <div className="top-actions">
           <div>
             <h1 className="owner-title">Panel Owner</h1>
-            <p className="owner-subtitle" style={{ marginBottom: 0 }}>Atur BEAST STORE dari sini. Perubahan langsung tampil ke pembeli.</p>
+            <p className="owner-subtitle" style={{ marginBottom: 0 }}>Atur {storeLabel} dari sini. Perubahan langsung tampil ke pembeli.</p>
           </div>
           <button
             className="secondary-btn"
             type="button"
             onClick={() => run(async () => {
-              await api("/api/owner/logout", { method: "POST", body: "{}" });
+              await api(`${apiBase}/logout`, { method: "POST", body: "{}" });
               await loadSession();
             })}
           >
@@ -620,7 +632,7 @@ export default function OwnerPanel() {
             onSubmit={(event) => {
               event.preventDefault();
               run(async () => {
-                await api("/api/owner/change-pin", {
+                await api(`${apiBase}/change-pin`, {
                   method: "POST",
                   body: JSON.stringify({ currentPin, newPin }),
                 });

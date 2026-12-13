@@ -43,13 +43,13 @@ function VerifiedBadge() {
 }
 
 
-function dynamicBio(now: Date, isOpen: boolean) {
+function dynamicBio(now: Date, isOpen: boolean, openTime = "08:00") {
   const hour = Math.floor(jakartaMinutes(now) / 60);
   const greet = hour >= 4 && hour < 11 ? "◆ Selamat pagi ◆"
     : hour >= 11 && hour < 15 ? "◆ Selamat siang ◆"
     : hour >= 15 && hour < 19 ? "◆ Selamat sore ◆"
     : "◆ Selamat malam ◆";
-  return isOpen ? `${greet} toko lagi buka, gas order ⚡` : `${greet} toko lagi tutup, buka lagi jam 08.00 WIB`;
+  return isOpen ? `${greet} toko lagi buka, gas order ⚡` : `${greet} toko lagi tutup, buka lagi jam ${openTime.replace(":", ".")} WIB`;
 }
 
 function todayText() {
@@ -290,10 +290,20 @@ function ProductCard({
 export default function Storefront({
   profile,
   products,
+  tenantSlug,
+  badge,
+  themeClass,
+  showQr = true,
 }: {
   profile: StoreProfile;
   products: Product[];
+  tenantSlug?: string;
+  badge?: string;
+  themeClass?: string;
+  showQr?: boolean;
 }) {
+  const visitUrl = tenantSlug ? `/api/tenant/${tenantSlug}/visit` : "/api/visit";
+  const visitKey = tenantSlug ? `tenant-visit-${tenantSlug}` : "beast-visit";
   const [now, setNow] = useState(() => new Date());
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -308,13 +318,13 @@ export default function Storefront({
   const [jasaError, setJasaError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   useEffect(() => {
-    if (!sessionStorage.getItem("beast-visit")) {
-      sessionStorage.setItem("beast-visit", "1");
-      fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+    if (!sessionStorage.getItem(visitKey)) {
+      sessionStorage.setItem(visitKey, "1");
+      fetch(visitUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     }
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [visitKey, visitUrl]);
 
   const isOpen = useMemo(() => {
     const current = jakartaMinutes(now);
@@ -324,7 +334,7 @@ export default function Storefront({
   const waBase = `https://wa.me/${profile.whatsapp.replace(/\D/g, "")}`;
   const openPending = (order: PendingOrder) => {
     if (order.title.startsWith("Order ")) {
-      fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "order", product: order.title.slice(6) }) }).catch(() => {});
+      fetch(visitUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "order", product: order.title.slice(6) }) }).catch(() => {});
     }
     setBuyerError("");
     setPendingVariantId(order.variantId ?? order.variants?.[0]?.id);
@@ -382,14 +392,14 @@ export default function Storefront({
   };
 
   return (
-    <main className="shell">
+    <main className={`shell ${themeClass ?? ""}`}>
       <section className="profile-card">
         <div className="banner">
           {profile.banner_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.banner_url} alt="" />
           ) : (
-            <div className="banner-mark">BEAST</div>
+            <div className="banner-mark">{profile.store_name.toUpperCase()}</div>
           )}
         </div>
         <div className="profile-body">
@@ -398,14 +408,15 @@ export default function Storefront({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt={profile.store_name} />
             ) : (
-              "B"
+              initials(profile.store_name) || "B"
             )}
           </div>
           <h1 className="store-name">
             {profile.store_name} <VerifiedBadge />
           </h1>
           <p className="username">@{profile.username}</p>
-          <p className="bio">{dynamicBio(now, isOpen)}{"\n"}{profile.bio}</p>
+          {badge && <p className="partner-badge">{badge}</p>}
+          <p className="bio">{dynamicBio(now, isOpen, profile.open_time)}{"\n"}{profile.bio}</p>
 
           <div className="status-row">
             <span className={`pill ${isOpen ? "open" : "closed"}`}>
@@ -424,8 +435,9 @@ export default function Storefront({
 
           <div className="ticker" aria-label="Info toko">
             <div className="ticker-track">
-              <span>⚡ BEAST STORE ⚡ ◆ TRUSTED SELLER ◆ ⚡ BERGARANSI FULL ⚡ ▓▒░ NO RIBET ░▒▓ ★ APK PREMIUM ★ ORDER LANGSUNG KE WHATSAPP ★ JASA BUAT WEB MULAI 15 RIBU ★&nbsp;</span>
-              <span>⚡ BEAST STORE ⚡ ◆ TRUSTED SELLER ◆ ⚡ BERGARANSI FULL ⚡ ▓▒░ NO RIBET ░▒▓ ★ APK PREMIUM ★ ORDER LANGSUNG KE WHATSAPP ★ JASA BUAT WEB MULAI 15 RIBU ★&nbsp;</span>
+              {[0, 1].map((copy) => (
+                <span key={copy}>⚡ {profile.store_name.toUpperCase()} ⚡ ◆ TRUSTED SELLER ◆ ⚡ BERGARANSI FULL ⚡ ▓▒░ NO RIBET ░▒▓ ★ APK PREMIUM ★ ORDER LANGSUNG KE WHATSAPP ★{badge ? ` ${badge} ★` : " JASA BUAT WEB MULAI 15 RIBU ★"}&nbsp;</span>
+              ))}
             </div>
           </div>
         </div>
@@ -475,6 +487,7 @@ export default function Storefront({
         </dl>
       </section>
 
+      {showQr && (
       <section className="glossary qr-section" aria-label="Pembayaran DANA">
         <h2>◆ PEMBAYARAN DANA ◆</h2>
         <p className="qr-note">
@@ -493,6 +506,7 @@ export default function Storefront({
         </a>
         <p className="qr-note">Transfer sesuai total order, lalu kirim bukti ke WhatsApp admin.</p>
       </section>
+      )}
 
       <section className="glossary" aria-label="Jasa buat web toko">
         <h2>⚡ JASA BUAT WEB TOKO ⚡</h2>

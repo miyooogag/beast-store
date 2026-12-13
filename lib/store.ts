@@ -189,7 +189,10 @@ export async function getStoreData(includeInactive = false): Promise<StoreData> 
   };
 
   const variants = (variantRows ?? []) as ProductVariant[];
-  const products = ((productRows ?? []) as Omit<Product, "variants">[]).map((product) => ({
+  const products = ((productRows ?? []) as Omit<Product, "variants">[])
+    // Reseller tenant JSON rows live in this table but are never main-store products.
+    .filter((product) => !product.name.startsWith("__tenant__:"))
+    .map((product) => ({
     ...product,
     variants: variants.filter((variant) => variant.product_id === product.id),
   }));

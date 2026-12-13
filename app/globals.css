@@ -766,3 +766,19 @@ body:has(.tenant-white-blue) {
 .owner-shell.tenant-white-blue, .shell.tenant-white-blue {
   min-height: 100dvh;
 }
+
+.sale-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .06em;
+  vertical-align: middle;
+}
+.sale-old {
+  color: var(--muted);
+  text-decoration-thickness: 2px;
+}

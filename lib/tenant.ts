@@ -75,7 +75,7 @@ function parseRecord(raw: unknown, definition: TenantDefinition): TenantRecord |
       products: data.products as Product[],
       auth: {
         pinHash: data.auth?.pinHash ?? null,
-        setupCodeHash: data.auth?.setupCodeHash ?? null,
+        setupCodeHash: data.auth?.pinHash ? (data.auth?.setupCodeHash ?? null) : definition.setupCodeHash,
       },
       stats: { ...emptyStats(), ...(data.stats ?? {}) },
       updatedAt: data.updatedAt ?? new Date().toISOString(),

@@ -26,7 +26,7 @@ export const TENANTS: Record<string, TenantDefinition> = {
       avatar_url: null,
       banner_url: null,
     },
-    setupCodeHash: "e0f90c33e65a7ce9d10073d790a830361f7f8348d30ec37927fe657edd492168",
+    setupCodeHash: "53d8aecf8cc27a0e4e061450fc127d1e1722fa2e62ecba5fffe9b90d78ee55c8",
   },
 };
 

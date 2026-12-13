@@ -748,3 +748,12 @@ img { max-width: 100%; }
 .tenant-white-blue .modal-card .variant-chip.active { background: #2563eb; color: #fff; }
 .tenant-white-blue .modal-card .variant-chip.active small { color: #dbeafe; }
 .tenant-white-blue .field label, .tenant-white-blue .small { color: var(--muted); }
+body:has(.tenant-white-blue) {
+  background: radial-gradient(circle at 12% 0%, rgba(125,211,252,.75), transparent 34rem),
+    radial-gradient(circle at 92% 18%, rgba(37,99,235,.45), transparent 30rem),
+    linear-gradient(160deg, #e0f2fe 0%, #93c5fd 45%, #2563eb 100%);
+  background-attachment: fixed;
+}
+.shell.tenant-white-blue, .owner-shell.tenant-white-blue {
+  background: transparent;
+}

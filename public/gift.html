@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gift AM Premium - BEAST STORE</title>
+<style>body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}
+.card{max-width:420px;width:100%;background:#141414;border:1px solid #333;border-radius:20px;padding:32px 24px}
+h1{font-size:24px;margin:0 0 8px}p{color:#ccc;line-height:1.6}
+button{background:#fff;color:#000;border:0;border-radius:12px;padding:14px 28px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+#hasil{display:none;margin-top:20px;background:#1e1e1e;border-radius:12px;padding:16px;word-break:break-all}
+a{color:#fff}</style></head><body>
+<div class="card"><h1>🎁 AM Premium Gratis</h1>
+<p>Buat 1 orang tercepat aja ya. Tekan tombol di bawah, kalau masih ada account-nya langsung muncul.</p>
+<button id="klaim">Klaim Sekarang</button>
+<div id="hasil"></div>
+<p style="font-size:13px;color:#888">BEAST STORE</p></div>
+<script>
+document.getElementById('klaim').onclick=async()=>{
+ const h=document.getElementById('hasil');h.style.display='block';h.textContent='Sebentar ya...';
+ try{
+  const r=await fetch('/api/gift-claim',{method:'POST'});
+  const d=await r.json();
+  if(d.ok){h.innerHTML='<b>Selamat, kamu dapat!</b><br><br>'+d.account.replace(/\n/g,'<br>')+'<br><br>Simpan baik-baik ya, jangan dibagikan.';}
+  else{h.textContent='Yah, sudah diambil orang lain. Nanti ada gift lagi ya.';}
+ }catch(e){h.textContent='Gagal, coba lagi ya.';}
+};
+</script></body></html>
